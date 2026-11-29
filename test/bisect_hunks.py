@@ -20,10 +20,10 @@ def test_code(code_str):
     else:
         return False # Crashed
 
-with open(r"src\PlayGrounds.ahk", "r", encoding="utf-8") as f:
+with open(r"src\TrickBox.ahk", "r", encoding="utf-8") as f:
     orig = f.read()
 
-with open(r"src\PlayGroundsExp.ahk", "r", encoding="utf-8") as f:
+with open(r"src\TrickBoxExp.ahk", "r", encoding="utf-8") as f:
     exp = f.read()
 
 idx_orig_layers = orig.find("class Layers {")

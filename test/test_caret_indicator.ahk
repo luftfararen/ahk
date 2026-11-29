@@ -2,7 +2,7 @@
 #SingleInstance Force
 
 #Include "test_framework.ahk"
-#Include "..\src\PlayGroundsExp.ahk"
+#Include "..\src\TrickBoxExp.ahk"
 
 Test_Caret_Indicator() {
     LogMsg("`n--- Test Group: Caret Indicator ---`n")

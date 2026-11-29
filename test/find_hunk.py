@@ -16,12 +16,12 @@ def is_alive():
     except Exception as e:
         return False, str(e)
 
-# First test with PlayGrounds.ahk
-shutil.copyfile(r"src\PlayGrounds.ahk", target)
+# First test with TrickBox.ahk
+shutil.copyfile(r"src\TrickBox.ahk", target)
 alive, code = is_alive()
-print(f"PlayGrounds.ahk: alive={alive}, code={code}")
+print(f"TrickBox.ahk: alive={alive}, code={code}")
 
-# Second test with PlayGroundsExp.ahk
-shutil.copyfile(r"src\PlayGroundsExp.ahk", target)
+# Second test with TrickBoxExp.ahk
+shutil.copyfile(r"src\TrickBoxExp.ahk", target)
 alive, code = is_alive()
-print(f"PlayGroundsExp.ahk: alive={alive}, code={code}")
+print(f"TrickBoxExp.ahk: alive={alive}, code={code}")

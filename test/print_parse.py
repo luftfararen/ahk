@@ -1,4 +1,4 @@
-with open(r"src\PlayGroundsExp.ahk", "r", encoding="utf-8") as f:
+with open(r"src\TrickBoxExp.ahk", "r", encoding="utf-8") as f:
     exp = f.read()
 
 s = exp.find("static ParseModSpec")

@@ -1,4 +1,4 @@
-= Playgrounds
+= TrickBox
 
 * キー入力やマウス操作の新機能を実験するためのAutoHotkey v2 用のスクリプトです。安定使用を求めるなら、他の安定版アプリ、スクリプトの利用を薦めます。UIもありますがβ版扱いで、スクリプト本体を修正したほうが安定性は高いです。
 
@@ -37,13 +37,13 @@ ShiftやCtrlと同様に、他のキーの同時押し(コンビネーション)
 * **ロールオーバー誤判定防止（バッファ付き同時押し判定）**: 修飾キーの押下から一定時間（`LayerHoldTh`、デフォルト200ms）以内の高速なロールオーバー入力時に、バッファ時間（`b_time` / `b_time2`、デフォルト50ms）と前後キーの離鍵順序を組み合わせて通常打鍵とレイヤー動作を正確に判別する。
 
 === このスクリプトの構造
-  "Playgrounds.ahk" - 実行対象本体
-  "PlaygroundsExp.ahk" - Playgrounds.ahkの先行機能実装版
+  "TrickBox.ahk" - 実行対象本体
+  "TrickBoxExp.ahk" - TrickBox.ahkの先行機能実装版
   "Utils.ahk" - ユーティリティ関数集
   "Preset.ahk" - プリセットの設定関数
   "Handler.ahk" - 各種イベントのハンドラー
 
-"Playgrounds.ahk"、"PlaygroundsExp.ahk"は排他で実行
+"TrickBox.ahk"、"TrickBoxExp.ahk"は排他で実行
 
 === Autohotkey有効時の標準状態
 image::img/stdahk.webp[]

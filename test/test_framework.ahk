@@ -1,7 +1,7 @@
 #Requires AutoHotkey v2.0
 
 ; ============================================================================
-; Test Framework for Playgrounds Regression Testing
+; Test Framework for TrickBox Regression Testing
 ; ============================================================================
 
 global test_count := 0

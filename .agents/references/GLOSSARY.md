@@ -1,7 +1,7 @@
 # Project Glossary / 用語集 (Domain Terminology & Concepts)
 
 > **Note for AI Agents**:
-> This document defines domain terminology, architectural concepts, timing parameters, and naming conventions used across the **Playgrounds** codebase.
+> This document defines domain terminology, architectural concepts, timing parameters, and naming conventions used across the **TrickBox** codebase.
 > It serves as a dictionary and context reference for code analysis and specification mapping.
 > For code implementation and architecture details, refer to [CODE_ANALYSIS.md](CODE_ANALYSIS.md) and [CODE_ANALYSIS_UI.md](CODE_ANALYSIS_UI.md).
 

@@ -5,5 +5,5 @@ log_file := A_ScriptDir . "\debug.log"
 try FileDelete(log_file)
 
 FileAppend("Step 1: Before Include`n", log_file)
-#Include "..\src\PlayGroundsExp.ahk"
+#Include "..\src\TrickBoxExp.ahk"
 FileAppend("Step 2: After Include`n", log_file)
