@@ -57,7 +57,7 @@ Draft the entry following the standardized format below in professional technica
 
 ### Overview
 - **Category**: Bug Fix | Feature | Performance Optimization | Refactoring | Configuration
-- **Affected Files**: `src/PlayGroundsExp.ahk`, etc.
+- **Affected Files**: `src/TrickBoxExp.ahk`, etc.
 - **Summary**: High-level explanation of what was achieved.
 
 ### Background & Root Cause

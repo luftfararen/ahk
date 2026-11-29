@@ -1,6 +1,6 @@
 $psi = New-Object System.Diagnostics.ProcessStartInfo
 $psi.FileName = 'C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe'
-$psi.Arguments = '/ErrorStdOut src\PlayGrounds.ahk'
+$psi.Arguments = '/ErrorStdOut src\TrickBox.ahk'
 $psi.RedirectStandardOutput = $true
 $psi.RedirectStandardError = $true
 $psi.UseShellExecute = $false

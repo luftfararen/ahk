@@ -2,7 +2,7 @@
 #SingleInstance Force
 
 #Include "test_framework.ahk"
-#Include "..\src\PlayGroundsExp.ahk"
+#Include "..\src\TrickBoxExp.ahk"
 
 ; ----------------------------------------------------------------------------
 ; Test Group 1: Layers._Add() の設定更新漏れ修正テスト

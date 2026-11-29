@@ -6,7 +6,7 @@ description: >-
 
 # AutoHotkey Coding & Development Skill
 
-This skill defines the technical guidelines and mandatory references for implementing and maintaining code in the **Playgrounds** project.
+This skill defines the technical guidelines and mandatory references for implementing and maintaining code in the **TrickBox** project.
 
 ## MANDATORY: Consult & Maintain Code Analysis / 解析結果の参照・永続化義務
 
@@ -51,7 +51,7 @@ This glossary contains the authoritative bilingual definitions and behavioral co
 ### 4. Post-Modification Requirement
 - After any code modification, validate syntax using:
   ```powershell
-  & 'C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe' /validate src\PlayGroundsExp.ahk
+  & 'C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe' /validate src\TrickBoxExp.ahk
   ```
 - **Automated Regression Testing**:
   - Create new or update existing test cases in the `test/` directory to cover the modified behavior and guard against regressions.

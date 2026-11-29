@@ -2,7 +2,7 @@
 #SingleInstance Force
 
 ; ============================================================================
-; Playgrounds Master Regression Test Runner
+; TrickBox Master Regression Test Runner
 ; ============================================================================
 ; Runs all test suites and exits with status code:
 ;   0 = All tests passed

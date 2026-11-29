@@ -1,6 +1,6 @@
-# Playgrounds Automated Regression Test Suite
+# TrickBox Automated Regression Test Suite
 
-This directory contains the automated regression test framework and test suites for the Playgrounds AutoHotkey project.
+This directory contains the automated regression test framework and test suites for the TrickBox AutoHotkey project.
 
 ## Directory Structure
 
@@ -30,6 +30,6 @@ powershell -ExecutionPolicy Bypass -File test/run_tests.ps1 -TestScript test_lay
 
 ## Adding New Tests
 1. Create a new test script (e.g. `test/test_my_feature.ahk`).
-2. Include `test_framework.ahk` and `..\src\PlayGroundsExp.ahk`.
+2. Include `test_framework.ahk` and `..\src\TrickBoxExp.ahk`.
 3. Implement test functions using `Assert(condition, "test description")`.
 4. Register the new test function in `test/test_runner.ahk` to make it part of the master regression suite.
