@@ -2,11 +2,11 @@
 #SingleInstance Force
 
 ; ============================================================================
-; キーカスタマイズスクリプト "Playgrounds" 概要
+; キーカスタマイズスクリプト "TrickBox" 概要
 ; このスクリプトは、AutoHotkey v2 用の高度なキーカスタマイズを提供します。
 ; ============================================================================
 ; このスクリプトの構造
-;   "PlaygGoundsExp.ahk" - 実行対象本体(Playgrounds.ahkの実験用クローン)
+;   "TrickBoxExp.ahk" - 実行対象本体(TrickBox.ahkの実験用クローン)
 ;   "Utils.ahk" - ユーティリティ関数集
 ;   "Preset.ahk" - プリセットの設定関数
 ;   "Handler.ahk" - 各種イベントのハンドラー
@@ -2335,7 +2335,9 @@ Init() {
     A_TrayMenu.Add("Key Layout Config Editorを開く", OpenConfigEditor)
 
     ; スクリプトと同じフォルダにあるアイコンファイルを指定
-    if FileExist("Playgrounds.ico") {
+    if FileExist("TrickBox.ico") {
+        TraySetIcon("TrickBox.ico")
+    } else if FileExist("Playgrounds.ico") {
         TraySetIcon("Playgrounds.ico")
     }
 

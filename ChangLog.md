@@ -3,6 +3,47 @@
 All notable changes to this project will be documented in this file.
 The format is maintained in English with comprehensive technical details.
 
+## [2026-11-29] - Rename Project from Playgrounds to TrickBox
+
+### Overview
+
+- **Category**: Refactoring / Architecture
+- **Affected Files**: `src/TrickBox.ahk`, `src/TrickBoxExp.ahk`, `readme.adoc`, `test/run_tests.ps1`, `test/test_runner.ahk`, `test/test_framework.ahk`, `test/test_hold_mode.ahk`, `test/test_layer_mapping.ahk`, `test/test_caret_indicator.ahk`, `test/README.md`, `test/bisect_hunks.py`, `test/bisect_lines.py`, `test/bisect_validate.ps1`, `test/debug_crash.ahk`, `test/debug_load.ahk`, `test/debug_trace.ahk`, `test/find_crash.ahk`, `test/find_hunk.py`, `test/print_parse.py`, `test/run_diag.ps1`, `test/test_lifetime.py`, `.agents/references/CODE_ANALYSIS.md`, `.agents/references/CODE_ANALYSIS_UI.md`, `.agents/references/GLOSSARY.md`, `.agents/rules/commit.md`, `.agents/skills/ahk-coding/SKILL.md`, `.agents/skills/git-commit/SKILL.md`, `.agents/skills/update-changelog/SKILL.md`
+- **Summary**: Renamed the project from **Playgrounds** to **TrickBox**. Renamed entry scripts `src/PlayGrounds.ahk` -> `src/TrickBox.ahk` and `src/PlayGroundsExp.ahk` -> `src/TrickBoxExp.ahk`. Updated all internal `#Include` directives, test scripts, documentation, agent rules, and skills to maintain complete system consistency.
+
+### Technical Changes
+
+- **Source Code (`src/`)**:
+  - `src/TrickBox.ahk` & `src/TrickBoxExp.ahk`:
+    - Updated file header comments to state "TrickBox" and reference "TrickBoxExp.ahk".
+    - Updated tray icon initialization logic to check for `TrickBox.ico` first, falling back to `Playgrounds.ico` if absent.
+- **Test Suite (`test/`)**:
+  - Updated `#Include` directives across all test scripts (`test_hold_mode.ahk`, `test_layer_mapping.ahk`, `test_caret_indicator.ahk`, `debug_crash.ahk`, `debug_load.ahk`, `debug_trace.ahk`, `find_crash.ahk`) to include `..\src\TrickBoxExp.ahk`.
+  - Updated headers and log messages in `test_runner.ahk`, `test_framework.ahk`, and `run_tests.ps1` to reflect "TrickBox".
+  - Updated Python and PowerShell test / bisect scripts (`bisect_hunks.py`, `bisect_lines.py`, `bisect_validate.ps1`, `find_hunk.py`, `print_parse.py`, `run_diag.ps1`, `test_lifetime.py`) to reference `TrickBox.ahk` and `TrickBoxExp.ahk`.
+  - Updated `test/README.md` to reference TrickBox.
+- **Documentation & Agent Configuration**:
+  - Updated `readme.adoc` title, file structure descriptions, and exclusivity notices to reference `TrickBox.ahk` and `TrickBoxExp.ahk`.
+  - Updated `.agents/references/CODE_ANALYSIS.md`, `CODE_ANALYSIS_UI.md`, and `GLOSSARY.md` to reference `TrickBox` and `TrickBoxExp.ahk`.
+  - Updated `.agents/rules/commit.md`, `.agents/skills/ahk-coding/SKILL.md`, `.agents/skills/git-commit/SKILL.md`, and `.agents/skills/update-changelog/SKILL.md` to reference `TrickBoxExp.ahk`.
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate` across `src/TrickBox.ahk`, `src/TrickBoxExp.ahk`, `src/Utils.ahk`, `src/Preset.ahk`, `src/Handler.ahk`, `test/test_hold_mode.ahk`, `test/test_layer_mapping.ahk`, `test/test_caret_indicator.ahk`, and `test/test_runner.ahk` (all passed with 0 errors).
+- Executed `test/test_hold_mode.ahk` (138 assertions passed, 0 failed).
+
+### Suggested Commit Message
+
+```text
+refactor: rename project from Playgrounds to TrickBox
+
+- Rename src/PlayGrounds.ahk -> src/TrickBox.ahk
+- Rename src/PlayGroundsExp.ahk -> src/TrickBoxExp.ahk
+- Update tray icon handling to support TrickBox.ico with fallback
+- Update #Include directives and references across test/ suite
+- Update documentation in readme.adoc and agent rules/skills/references
+```
+
 ## [2026-11-27] - Centralize IME Status Evaluation and Enhance IMEIndicator Configuration
 
 ### Overview

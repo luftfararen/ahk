@@ -1,9 +1,9 @@
-# Playgrounds Core Architecture & Hold Mode Analysis
+# TrickBox Core Architecture & Hold Mode Analysis
 
-# (PlayGroundsExp.ahk Code Analysis, Behavior Specification, and Mode Comparison Reference)
+# (TrickBoxExp.ahk Code Analysis, Behavior Specification, and Mode Comparison Reference)
 
 > **Note for AI Agents**:
-> This document preserves the core domain analysis of `PlayGroundsExp.ahk`, `Preset.ahk`, `Utils.ahk`, and `Handler.ahk`.
+> This document preserves the core domain analysis of `TrickBoxExp.ahk`, `Preset.ahk`, `Utils.ahk`, and `Handler.ahk`.
 > For the Web Config Editor UI (`src/ui/`), refer to [CODE_ANALYSIS_UI.md](CODE_ANALYSIS_UI.md).
 > Key domain terms and coding rules are defined in [GLOSSARY.md](GLOSSARY.md).
 > Before analyzing code from scratch, **refer to this document** to minimize reading cost and ensure 100% behavioral compatibility.
@@ -23,7 +23,7 @@ graph TD
 
 | File                     | Core Role & Architectural Responsibility                                                                            |
 | :----------------------- | :------------------------------------------------------------------------------------------------------------------ |
-| `src/PlayGroundsExp.ahk` | Entry point, high-resolution timer loop, core key state classes (`RKey`, `LKey`, `Layers`, `HoldMode`, `ImeState`). |
+| `src/TrickBoxExp.ahk`    | Entry point, high-resolution timer loop, core key state classes (`RKey`, `LKey`, `Layers`, `HoldMode`, `ImeState`). |
 | `src/Handler.ahk`        | Hotkey intercepts via `#HotIf`, dispatching physical key down/up events to `Down()` and `Up()`.                     |
 | `src/Preset.ahk`         | Built-in layout registrations and default layer mapping tables (`InitModLayer()`, `ChangeQwertyLayout()`, etc.).    |
 | `src/Utils.ahk`          | INI file I/O (`[LayerBinding]` serialization), key/scancode resolution, font management, OSD alerts.                |

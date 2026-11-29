@@ -1,6 +1,6 @@
 $ahk = "C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe"
-$expLines = Get-Content "src\PlayGroundsExp.ahk"
-$origLines = Get-Content "src\PlayGrounds.ahk"
+$expLines = Get-Content "src\TrickBoxExp.ahk"
+$origLines = Get-Content "src\TrickBox.ahk"
 
 Write-Output "Exp lines: $($expLines.Length), Orig lines: $($origLines.Length)"
 

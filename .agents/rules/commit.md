@@ -17,7 +17,7 @@ This rule defines the mandatory procedure whenever the user executes the custom 
 2. **Pre-Commit Verification**:
    - Always validate syntax before committing:
      ```powershell
-     & 'C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe' /validate src\PlayGroundsExp.ahk
+     & 'C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe' /validate src\TrickBoxExp.ahk
      ```
    - Always run the master automated regression test suite:
      ```powershell

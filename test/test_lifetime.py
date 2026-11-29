@@ -2,7 +2,7 @@ import subprocess
 import time
 
 ahk = r"C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe"
-target = r"src\PlayGrounds.ahk"
+target = r"src\TrickBox.ahk"
 
 proc = subprocess.Popen([ahk, target])
 for i in range(10):

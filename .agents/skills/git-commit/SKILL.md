@@ -17,7 +17,7 @@ This skill defines the standardized workflow for committing changes in this repo
 1. **Verify Code Health**:
    - Before committing any AutoHotkey code, always verify syntax:
      ```powershell
-     & 'C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe' /validate src\PlayGroundsExp.ahk
+     & 'C:\Program Files\AutoHotkey\v2\AutoHotkey64.exe' /validate src\TrickBoxExp.ahk
      ```
    - Run the automated test suite to ensure 100% pass:
      ```powershell
@@ -77,7 +77,7 @@ Verification:
 1. **Stage Relevant Files**:
    - Stage modified source files, test files, and `ChangLog.md`:
      ```powershell
-     git add src/PlayGroundsExp.ahk test/test_hold_mode.ahk test/test_runner.ahk ChangLog.md
+     git add src/TrickBoxExp.ahk test/test_hold_mode.ahk test/test_runner.ahk ChangLog.md
      ```
    - **DO NOT** use `git add .` or `git add -A` blindly if untracked scratch/temporary files (e.g., `todo.txt`, logs, scratch notes) are present unless explicitly intended.
 2. **Execute Commit**:

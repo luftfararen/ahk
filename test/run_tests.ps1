@@ -1,4 +1,4 @@
-# PowerShell Test Runner for Playgrounds
+# PowerShell Test Runner for TrickBox
 # Usage:
 #   powershell -ExecutionPolicy Bypass -File test/run_tests.ps1
 #   powershell -ExecutionPolicy Bypass -File test/run_tests.ps1 -TestScript test_hold_mode.ahk
@@ -43,7 +43,7 @@ if (Test-Path $LogPath) {
 }
 
 Write-Host "==================================================" -ForegroundColor Cyan
-Write-Host " Running Playgrounds Regression Tests" -ForegroundColor Cyan
+Write-Host " Running TrickBox Regression Tests" -ForegroundColor Cyan
 Write-Host " Script: $TestScript" -ForegroundColor Cyan
 Write-Host " AHK:    $AhkPath" -ForegroundColor Cyan
 Write-Host "==================================================" -ForegroundColor Cyan

@@ -1,4 +1,4 @@
-# Playgrounds Web Config Editor UI Architecture & Code Analysis
+# TrickBox Web Config Editor UI Architecture & Code Analysis
 
 > **Note for AI Agents**:
 > This document provides the architecture and cross-file analysis of the Key Layout Config Editor Web UI (`src/ui/`).
@@ -33,7 +33,7 @@ graph TD
 | `src/ui/index.html` | ~650 lines | UI DOM structure, sidebar navigation, 6 content panels, modals for adding/editing slots, layers, and chords. |
 | `src/ui/app.js` | ~2,250 lines | INI parser (`IniDocument`), DOM event handlers, validation logic, state synchronization, and file persistence. |
 | `src/ui/style.css` | ~1,000 lines | Dark-theme styling, compact virtual keyboard layout, modal overlays, responsive utility classes. |
-| `src/PlayGroundsExp.ahk` | `OpenConfigEditor()` | Launch helper opening `src/ui/index.html` in default browser via AHK tray menu or shortcuts (`#p`). |
+| `src/TrickBoxExp.ahk` | `OpenConfigEditor()` | Launch helper opening `src/ui/index.html` in default browser via AHK tray menu or shortcuts (`#p`). |
 
 ---
 
