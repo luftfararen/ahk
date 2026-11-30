@@ -2657,7 +2657,8 @@ class IMEIndicator {
 
     static Update(ime_state_value := "") {
         if (ime_state_value == "") {
-            ime_state_value := (IsSet(ImeState) && HasMethod(ImeState, "GetStatus")) ? ImeState.GetStatus() : (ImeState.IsOn() ? (ImeState.force_ime_on ? 2 : 1) : 3)
+            ime_state_value := (IsSet(ImeState) && HasMethod(ImeState, "GetStatus")) ? ImeState.GetStatus() : (ImeState
+                .IsOn() ? (ImeState.force_ime_on ? 2 : 1) : 3)
         }
         IMEIndicator.UpdateCaret(ime_state_value)
         IMEIndicator.UpdateMouse(ime_state_value)
