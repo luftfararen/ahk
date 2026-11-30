@@ -3,6 +3,42 @@
 All notable changes to this project will be documented in this file.
 The format is maintained in English with comprehensive technical details.
 
+## [2026-11-30] - Refactor ModKey M10/M11/M14 into Reserved Slots and Refine State2ModKeyId
+
+### Overview
+
+- **Category**: Refactoring / Maintenance
+- **Affected Files**: `src/TrickBox.ahk`, `src/TrickBoxExp.ahk`, `src/Utils.ahk`, `readme.adoc`
+- **Summary**: Refactored `Layers.State2ModKeyId` in both `TrickBox.ahk` and `TrickBoxExp.ahk` by adding a default empty value for `key_obj`, changing M10, M11, and M14 to reserved slots returning `false`, simplifying exclusion checks for Tab, and updating `readme.adoc` with usage instructions and accurate modifier table documentation.
+
+### Technical Changes
+
+- **`src/TrickBox.ahk` & `src/TrickBoxExp.ahk`**:
+  - `Layers.State2ModKeyId(mod_key_id, key_obj := "")`: Added default parameter `key_obj := ""` for safer invocation without a second argument.
+  - Simplified exclusion conditions for single modifier checks (e.g. M1, M2, M7, M8) by avoiding unnecessary exclusion of space where combination keys are no longer active.
+  - Reserved `M10`, `M11`, and `M14` slots: Set these to always return `false`.
+- **`src/Utils.ahk`**:
+  - Adjusted line wrap formatting in `IMEIndicator.Update()` for improved readability.
+- **`readme.adoc`**:
+  - Updated section title to `TrickBox.ahk` and added usage instructions (running or compiling with Ahk2Exe).
+  - Updated modifier table to document `M10`, `M11`, and `M14` as reserved slots returning `false`.
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate` across `src/TrickBox.ahk`, `src/TrickBoxExp.ahk`, and `src/Utils.ahk` (all exit code 0).
+- Executed regression suite in `test/test_hold_mode.ahk` (138 passed, 0 failed).
+
+### Suggested Commit Message
+
+```text
+refactor(layers): reserve M10/M11/M14 mod keys and refine State2ModKeyId
+
+- Set key_obj := "" default parameter in Layers.State2ModKeyId
+- Mark M10, M11, and M14 as reserved returning false
+- Simplify single modifier exclusion checks in State2ModKeyId
+- Update readme.adoc with usage notes and updated mod_key_id table
+```
+
 ## [2026-11-29] - Rename Project from Playgrounds to TrickBox
 
 ### Overview
