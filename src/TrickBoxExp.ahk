@@ -1648,7 +1648,7 @@ class Layers {
      * @param {Object} [key_obj=""] - 除外判定対象のキーオブジェクト（未指定・非オブジェクト時は除外なし）
      * @returns {Boolean} 指定された修飾状態がアクティブな場合は true
      */
-    static State2ModKeyId(mod_key_id, key_obj) {
+    static State2ModKeyId(mod_key_id, key_obj := "") {
         global f13, noconv, conv, f14, tab, space, mod_key_list
 
         if WinActive("ahk_group RemoteDesktops")
@@ -1659,25 +1659,25 @@ class Layers {
 
         has_key_obj := IsSet(key_obj) && IsObject(key_obj)
 
-        ; M1: F13 (単独, Alt・無変換・Spaceなし)
+        ; M1: F13 (単独, Alt・無変換は同時押し対象外)
         if mod_key_id == 1 {
             if has_key_obj && (f13 == key_obj || noconv == key_obj)
                 return false
             return f13.IsPressed() && !(GetKeyState("Alt", "P") || noconv.IsPressed())
         }
-        ; M2: 無変換 (単独, F13・Alt・Tab・Spaceなし)
+        ; M2: 無変換 (単独, F13・Alt・Tabは同時押し対象外)
         if mod_key_id == 2 {
-            if has_key_obj && (noconv == key_obj || f13 == key_obj || tab == key_obj || space == key_obj)
+            if has_key_obj && (noconv == key_obj || f13 == key_obj || tab == key_obj)
                 return false
-            return noconv.IsPressed() && !(f13.IsPressed() || GetKeyState("Alt", "P") || tab.IsPressed() || space.IsPressed())
+            return noconv.IsPressed() && !(f13.IsPressed() || GetKeyState("Alt", "P") || tab.IsPressed())
         }
-        ; M3: 変換 (単独, F14なし)
+        ; M3: 変換 (単独, F14は同時押し対象外)
         if mod_key_id == 3 {
             if has_key_obj && conv == key_obj
                 return false
             return conv.IsPressed() && !f14.IsPressed()
         }
-        ; M4: F14 (単独, 変換なし)
+        ; M4: F14 (単独, 変換は同時押し対象外)
         if mod_key_id == 4 {
             if has_key_obj && f14 == key_obj
                 return false
@@ -1695,13 +1695,13 @@ class Layers {
                 return false
             return f13.IsPressed() && noconv.IsPressed()
         }
-        ; M7: Tab (単独, Alt・無変換・Spaceなし)
+        ; M7: Tab (単独, Alt・無変換は同時押し対象外)
         if mod_key_id == 7 {
-            if has_key_obj && (tab == key_obj || noconv == key_obj || space == key_obj)
+            if has_key_obj && (tab == key_obj || noconv == key_obj)
                 return false
-            return tab.IsPressed() && !(GetKeyState("Alt", "P") || noconv.IsPressed() || space.IsPressed())
+            return tab.IsPressed() && !(GetKeyState("Alt", "P") || noconv.IsPressed())
         }
-        ; M8: Space (Space-Shift, F13・無変換・Tabなし)
+        ; M8: Space (Space-Shift, F13・無変換・Tabは同時押し対象外)
         if mod_key_id == 8 {
             if has_key_obj && (space == key_obj || f13 == key_obj || noconv == key_obj || tab == key_obj)
                 return false
@@ -1713,17 +1713,13 @@ class Layers {
                 return false
             return conv.IsPressed() && f14.IsPressed()
         }
-        ; M10: F13 + Space
+        ; M10: 予約
         if mod_key_id == 10 {
-            if has_key_obj && (f13 == key_obj || space == key_obj)
-                return false
-            return f13.IsPressed() && space.IsPressed()
+            return false
         }
-        ; M11: 無変換 + Space
+        ; M11: 予約
         if mod_key_id == 11 {
-            if has_key_obj && (noconv == key_obj || space == key_obj)
-                return false
-            return noconv.IsPressed() && space.IsPressed()
+            return false
         }
         ; M12: Tab + Alt
         if mod_key_id == 12 {
@@ -1737,11 +1733,9 @@ class Layers {
                 return false
             return tab.IsPressed() && noconv.IsPressed()
         }
-        ; M14: Tab + Space
+        ; M14: 予約
         if mod_key_id == 14 {
-            if has_key_obj && (tab == key_obj || space == key_obj)
-                return false
-            return tab.IsPressed() && space.IsPressed()
+            return false
         }
 
         ; M15以降（動的に登録された修飾キーオブジェクト）
