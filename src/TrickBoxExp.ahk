@@ -1464,23 +1464,8 @@ LoadLayoutConfig() {
             return
 
         ; ハードコードされたレイアウトを確認
-        switch layout_name {
-            case "Qwerty[Built-in]": ChangeQwertyLayout()
-            case "Oonishi[Built-in]": ChangeOonishiLayout()
-            case "Colemak[Built-in]": ChangeColemakLayout()
-            case "FMIX12f[Built-in]": ChangeFMIX12f_Layout()
-            case "FMIX12f-13fR[Built-in]": ChangeFMIX12f_FMIX13fR_Layout()
-            case "FMIX14-14R[Built-in]": ChangeFMIX14_FMIX14R_Layout()
-            case "FMIX15-15R[Built-in]": ChangeFMIX15_FMIX15R_Layout()
-            case "FMIX13f-Minato[Built-in]": ChangeFMIX13f_Minato_Layout()
-            case "TF-Minato[Built-in]": ChangeTF_Minato_Layout()
-                ;case "TF1-Minato[Built-in]": ChangeTF1_Minato_Layout()
-            case "TF2_1-Minato[Built-in]": ChangeTF2_1_Minato_Layout()
-            case "STREAM1.5[Built-in]": ChangeSTREAM1_5_Layout()
-            case "FMIX13-Minato[Built-in]": ChangeFMIX13_Minato_Layout()
-            default:
-                ; INIファイルからカスタムレイアウトの読み込みを試行
-                LoadLayoutFromIni(layout_name)
+        if !ChangeLayout(layout_name) {
+            LoadLayoutFromIni(layout_name)
         }
         ApplyDynamicLayersFromSettings()
     } catch as err {
@@ -2151,7 +2136,7 @@ ApplyLayoutFromIni(index) {
     shift_num := ReadConfig(index, "ShiftNum", "")
 
     ; 基本レイアウトの設定
-    StoreLayout(name, layout, num, shift_layout, shift_num)
+    KeyLayout.Store(name, layout, num, shift_layout, shift_num)
     ResetIME() ; IME ON 時の個別設定を一旦リセット
 
     ; IME ON 時の個別設定があれば読み込む
@@ -2165,7 +2150,7 @@ ApplyLayoutFromIni(index) {
             ime_layout := layout
         if (ime_num == "")
             ime_num := num
-        StoreIMELayout(name, ime_layout, ime_num, ime_shift_layout, ime_shift_num)
+        KeyLayout.StoreIME(name, ime_layout, ime_num, ime_shift_layout, ime_shift_num)
     }
 
     ShowOSD("Loaded layout: " . name)
@@ -2331,15 +2316,13 @@ Init() {
     ; スクリプトと同じフォルダにあるアイコンファイルを指定
     if FileExist("TrickBox.ico") {
         TraySetIcon("TrickBox.ico")
-    } else if FileExist("Playgrounds.ico") {
-        TraySetIcon("Playgrounds.ico")
     }
 
     ; 8. タイマーの開始 (初期化完了後に実行)
-    SetTimer(TimerEvent, 100)
+    SetTimer(TimerEvent, 200)
 
     end_qpc := HighPrecisionTimer()
-    ShowOSD(Format("{} layout(init:{:.1f}ms)", TypeAnalyzer.current_layout, end_qpc - start_qpc), 5000)
+    ShowOSD(Format("{} layout(init:{:.1f}ms)", KeyLayout.current_layout, end_qpc - start_qpc), 5000)
 }
 
 Init()
