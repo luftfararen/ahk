@@ -3,6 +3,44 @@
 All notable changes to this project will be documented in this file.
 The format is maintained in English with comprehensive technical details.
 
+## [2026-12-03] - Encapsulate Layout Management in KeyLayout Class and Update Presets
+
+### Overview
+
+- **Category**: Refactoring / Feature Enhancement
+- **Affected Files**: `src/Utils.ahk`, `src/Preset.ahk`, `src/TrickBox.ahk`, `src/Handler.ahk`
+- **Summary**: Extracted layout storage, mapping, and OSD display responsibilities from global functions and `TypeAnalyzer` into a dedicated `KeyLayout` class in `src/Utils.ahk`. Updated all preset definitions, `TrickBox.ahk` initialization/loading, and `Handler.ahk` hotkeys accordingly.
+
+### Technical Changes
+
+- **`src/Utils.ahk`**:
+  - Introduced/consolidated `KeyLayout` class (`KeyLayout.Store()`, `KeyLayout.StoreIME()`, `KeyLayout.ShowOSD()`, `KeyLayout.current_layout`), removing `current_layout` from `TypeAnalyzer` and replacing standalone `StoreLayout` / `StoreIMELayout` / `MakeLayoutMap` functions.
+- **`src/Preset.ahk`**:
+  - Migrated all `StoreLayout` / `StoreIMELayout` calls to `KeyLayout.Store` / `KeyLayout.StoreIME` and `ShowOSD(...)` calls to `KeyLayout.ShowOSD()`.
+  - Adjusted IME key mappings and added/updated Minato layout presets.
+- **`src/TrickBox.ahk`**:
+  - Simplified `LoadLayoutConfig()` to delegate built-in layout switching to `ChangeLayout(layout_name)` before falling back to `LoadLayoutFromIni(layout_name)`.
+  - Updated `ApplyLayoutFromIni()` and `Init()` to use `KeyLayout.Store`, `KeyLayout.StoreIME`, and `KeyLayout.current_layout`.
+  - Adjusted `TimerEvent` interval to `200` ms and removed legacy `Playgrounds.ico` fallback.
+- **`src/Handler.ahk`**:
+  - Replaced commented `#w` hotkey with `#j:: ChangeTF2_1a_Minato2_Layout`.
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate` across `src/TrickBox.ahk`, `src/TrickBoxExp.ahk`, `src/Utils.ahk`, `src/Preset.ahk`, and `src/Handler.ahk` (all exit code 0).
+- Executed `test/test_hold_mode.ahk` (138 passed, 0 failed).
+
+### Suggested Commit Message
+
+```text
+refactor(layout): encapsulate layout management in KeyLayout class
+
+- Move layout storage, mapping, and OSD display into KeyLayout in Utils.ahk
+- Update Preset.ahk and TrickBox.ahk to use KeyLayout.Store/StoreIME/ShowOSD
+- Simplify LoadLayoutConfig() in TrickBox.ahk using ChangeLayout()
+- Update layout switching hotkey in Handler.ahk
+```
+
 ## [2026-11-30] - Refactor ModKey M10/M11/M14 into Reserved Slots and Refine State2ModKeyId
 
 ### Overview

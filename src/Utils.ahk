@@ -1039,7 +1039,6 @@ class TypeAnalyzer {
     static stats_short := []  ; 段階1: リスト (事前確保バッファ)
     static stats_short_idx := 0 ; 現在の書き込み位置
     static stats_short_max := 1000 ; バッファの最大容量
-    static current_layout := "Qwerty"
     static hist_1 := "", hist_2 := "", hist_3 := ""
     static tick_1 := 0, tick_2 := 0, tick_3 := 0
     static last_key_time := 0
@@ -1204,14 +1203,6 @@ class TypeAnalyzer {
     }
 
     /**
-     * レイアウトの名称を設定します。
-     * @param {String} section - 設定するレイアウトセクション名
-     */
-    static SetLayoutName(section) {
-        this.current_layout := section
-    }
-
-    /**
      * レイアウトを切り替え、それまでのログの統合・圧縮を行います。
      * @param {String} section - 新しいレイアウトセクション名
      */
@@ -1219,7 +1210,6 @@ class TypeAnalyzer {
         this._MergeShortTerm()
         this._Consolidate()
         this._Compaction()
-        this.SetLayoutName(section)
     }
 
     /**
@@ -1230,7 +1220,7 @@ class TypeAnalyzer {
             return
         }
         ; リスト (stats_short) を 中間辞書 (stats_mid) に集計
-        layout := this.current_layout
+        layout := KeyLayout.current_layout
         if !this.stats_mid.Has(layout)
             this.stats_mid[layout] := Map()
         stats_map := this.stats_mid[layout]
@@ -1513,39 +1503,164 @@ StringToHex(str) {
     return hex
 }
 
-/**
- * 現在のキーレイアウトを指定された設定に保存・適用します。
- * @param {String} name - レイアウト名
- * @param {String} layout - 保存するキーレイアウト文字列
- * @param {String} [num_layout="1234567890-"] - 保存する数字列レイアウト文字列
- * @param {String} [shift_layout=""] - Shift 時のキーレイアウト文字列
- * @param {String} [shift_num=""] - Shift 時の数字列レイアウト文字列
- * @param {Boolean} [ime=false] - IME ON 時にも同時に適用するかどうか
- */
-StoreLayout(name, layout, num_layout := "1234567890-", shift_layout := "", shift_num := "", ime := false) {
-    ResetCombinations()
-    TypeAnalyzer.SetLayoutName(name)
-    if name != "" {
-        try {
-            WriteConfig(name, "Settings", "StartupLayout")
-        } catch {
+class KeyLayout {
+    static current_layout := ""
+
+    /**
+     * 現在のキーレイアウトを指定された設定に保存・適用します。
+     * @param {String} name - レイアウト名
+     * @param {String} layout - 保存するキーレイアウト文字列
+     * @param {String} [num_layout="1234567890-"] - 保存する数字列レイアウト文字列
+     * @param {String} [shift_layout=""] - Shift 時のキーレイアウト文字列
+     * @param {String} [shift_num=""] - Shift 時の数字列レイアウト文字列
+     * @param {Boolean} [ime=false] - IME ON 時にも同時に適用するかどうか
+     */
+    static Store(name, layout, num_layout := "1234567890-", shift_layout := "", shift_num := "", ime := false) {
+        ResetCombinations()
+        this.current_layout := name
+        if name != "" {
+            try {
+                WriteConfig(name, "Settings", "StartupLayout")
+            } catch {
+            }
+        }
+
+        l_num := LayoutString(num_layout), l_snum := LayoutString(shift_num)
+        for i, keyObj in LAYOUT_NUM_KEYS {
+            keyObj.SetKey(l_num.GetElement(i), l_snum.GetElement(i), ime)
+            keyObj.SetMode(1, 0)
+        }
+        l_char := LayoutString(layout), l_schar := LayoutString(shift_layout)
+
+        global LAYOUT_30_KEYS
+        for i, keyObj in LAYOUT_30_KEYS {
+            keyObj.SetKey(l_char.GetElement(i), l_schar.GetElement(i), ime)
+        }
+        global LAYOUT_KEYS
+        SetLKeyMode(LAYOUT_KEYS, 1, 0)
+    }
+
+    /**
+     * すべてのキー配列オブジェクトに対し、指定されたキーレイアウト定義から基本キー（IME OFF時）のマッピングを設定・保存します。
+     * @param {String} name - レイアウト識別名
+     * @param {String} [layout="1234567890-^¥qwertyuiop@[asdfghjkl;:]zxcvbnm,./\"] - 基本の全キー配置文字列
+     * @param {String} [shift_layout=""] - Shift 時の全キー配置文字列
+     */
+    Store2(name, layout := "1234567890-^¥qwertyuiop@[asdfghjkl;:]zxcvbnm,./\", shift_layout := "") {
+        this.current_layout := name
+        TypeAnalyzer.ChangeLayout(name)
+        if name != "" {
+            try {
+                WriteConfig(name, "Settings", "StartupLayout")
+            } catch {
+            }
+        }
+
+        l := LayoutString(layout), ls := LayoutString(shift_layout)
+        global LAYOUT_KEYS
+        for i, keyObj in LAYOUT_KEYS {
+            keyObj.SetKey(l.GetElement(i), ls.GetElement(i))
+            keyObj.SetMode(1, 0)
+        }
+        SetLKeyMode(LAYOUT_KEYS, 1, 0)
+    }
+    /**
+     * 読み込まれた各状態マッピング（基本、Shift、IME ON、IME Shift）のマップを、すべての物理キー配列オブジェクトに設定・適用します。
+     * @param {String} name - レイアウト識別名
+     * @param {Map} layout_map - 基本キーマッピング
+     * @param {Map} shift_map - Shiftキーマッピング
+     * @param {Map} ime_map - IME ON時キーマッピング
+     * @param {Map} ime_shift_map - IME Shiftキーマッピング
+     */
+    StoreFromMap(name, layout_map, shift_map, ime_map, ime_shift_map) {
+        KeyLayout.current_layout := name
+        TypeAnalyzer.ChangeLayout(name)
+        ResetCombinations()
+        if name != "" {
+            try {
+                WriteConfig(name, "Settings", "StartupLayout")
+            } catch {
+            }
+        }
+        global QWERTY_CHARS
+        for i, keyObj in LAYOUT_KEYS {
+            c := QWERTY_CHARS[i]
+            key_text := EntryName(c)
+            if (!layout_map.Has(key_text))
+                layout_map[key_text] := ""
+            if (!shift_map.Has(key_text))
+                shift_map[key_text] := ""
+            keyObj.SetKey(layout_map[key_text], shift_map[key_text])
+            keyObj.SetMode(1, -1)
+        }
+        ResetIME() ; IME ON 時の個別設定を一旦リセット
+
+        for i, keyObj in LAYOUT_KEYS {
+            c := QWERTY_CHARS[i]
+            key_text := EntryName(c)
+            if (!ime_map.Has(key_text))
+                ime_map[key_text] := ""
+            if (!ime_shift_map.Has(key_text))
+                ime_shift_map[key_text] := ""
+            keyObj.SetImeKey(ime_map[key_text], ime_shift_map[key_text])
+            keyObj.SetMode(-1, 0)
+        }
+    }
+    /**
+     * 新しい IME-ON 時のキーレイアウトを保存・設定します。
+     * @param {String} name - レイアウト名
+     * @param {String} [layout="qwertyuiopasdfghjkl;zxcvbnm,./"] - 新しい IME-ON 時のキー配列文字列
+     * @param {String} [num_layout="1234567890-"] - 新しい IME-ON 時の数字列配列文字列
+     * @param {String} [shift_layout=""] - Shift 時のキー配列文字列
+     * @param {String} [shift_num=""] - Shift 時の数字列配列文字列
+     */
+    StoreIME(name, layout := "qwertyuiopasdfghjkl;zxcvbnm,./", num_layout := "1234567890-", shift_layout :=
+        "",
+        shift_num := "") {
+        KeyLayout.current_layout := name
+        TypeAnalyzer.ChangeLayout(name)
+        if name != "" {
+            try {
+                WriteConfig(name, "Settings", "StartupLayout")
+            } catch {
+            }
+        }
+
+        l_num := LayoutString(num_layout), l_snum := LayoutString(shift_num)
+        for i, keyObj in LAYOUT_NUM_KEYS {
+            keyObj.SetIMEKey(l_num.GetElement(i), l_snum.GetElement(i))
+        }
+        l_char := LayoutString(layout), l_schar := LayoutString(shift_layout)
+        for i, keyObj in LAYOUT_30_KEYS {
+            keyObj.SetIMEKey(l_char.GetElement(i), l_schar.GetElement(i))
         }
     }
 
-    l_num := LayoutString(num_layout), l_snum := LayoutString(shift_num)
-    for i, keyObj in LAYOUT_NUM_KEYS {
-        keyObj.SetKey(l_num.GetElement(i), l_snum.GetElement(i), ime)
-        keyObj.SetMode(1, 0)
-    }
-    l_char := LayoutString(layout), l_schar := LayoutString(shift_layout)
+    /**
+     * すべてのキー配列オブジェクトに対し、指定されたキーレイアウト定義から IME ON 時のキーマッピングを設定・保存します。
+     * @param {String} name - レイアウト識別名
+     * @param {String} [layout="1234567890-^¥qwertyuiop@[asdfghjkl;:]zxcvbnm,./\"] - 数字・記号を含む全キー配置文字列
+     * @param {String} [shift_layout=""] - Shift 時の全キー配置文字列
+     */
+    StoreIME2(name, layout := "1234567890-^¥qwertyuiop@[asdfghjkl;:]zxcvbnm,./\", shift_layout := "") {
+        KeyLayout.current_layout := name
+        TypeAnalyzer.ChangeLayout(name)
+        if name != "" {
+            try {
+                WriteConfig(name, "Settings", "StartupLayout")
+            } catch {
+            }
+        }
 
-    global LAYOUT_30_KEYS
-    for i, keyObj in LAYOUT_30_KEYS {
-        keyObj.SetKey(l_char.GetElement(i), l_schar.GetElement(i), ime)
+        l := LayoutString(layout), ls := LayoutString(shift_layout)
+        for i, keyObj in LAYOUT_KEYS {
+            keyObj.SetIMEKey(l.GetElement(i), ls.GetElement(i))
+        }
     }
-    global LAYOUT_KEYS
-    SetLKeyMode(LAYOUT_KEYS, 1, 0)
-}
+    static ShowOSD() {
+        ShowOSD(this.current_layout . " layout")
+    }
+} ;class Layout
 
 /**
  * レイアウト文字列から、QWERTY_CHARS の各キーエントリー名をキーとする配置マップを構築します。
@@ -1562,72 +1677,6 @@ MakeLayoutMap(layout_str := "") {
         res_map.Set(EntryName(key), l.GetElement(i))
     }
     return res_map
-}
-
-/**
- * すべてのキー配列オブジェクトに対し、指定されたキーレイアウト定義から基本キー（IME OFF時）のマッピングを設定・保存します。
- * @param {String} name - レイアウト識別名
- * @param {String} [layout="1234567890-^¥qwertyuiop@[asdfghjkl;:]zxcvbnm,./\"] - 基本の全キー配置文字列
- * @param {String} [shift_layout=""] - Shift 時の全キー配置文字列
- */
-StoreLayout2(name, layout := "1234567890-^¥qwertyuiop@[asdfghjkl;:]zxcvbnm,./\", shift_layout := "") {
-    TypeAnalyzer.ChangeLayout(name)
-    if name != "" {
-        try {
-            WriteConfig(name, "Settings", "StartupLayout")
-        } catch {
-        }
-    }
-
-    l := LayoutString(layout), ls := LayoutString(shift_layout)
-    global LAYOUT_KEYS
-    for i, keyObj in LAYOUT_KEYS {
-        keyObj.SetKey(l.GetElement(i), ls.GetElement(i))
-        keyObj.SetMode(1, 0)
-    }
-    SetLKeyMode(LAYOUT_KEYS, 1, 0)
-}
-
-/**
- * 読み込まれた各状態マッピング（基本、Shift、IME ON、IME Shift）のマップを、すべての物理キー配列オブジェクトに設定・適用します。
- * @param {String} name - レイアウト識別名
- * @param {Map} layout_map - 基本キーマッピング
- * @param {Map} shift_map - Shiftキーマッピング
- * @param {Map} ime_map - IME ON時キーマッピング
- * @param {Map} ime_shift_map - IME Shiftキーマッピング
- */
-StoreLayoutMap(name, layout_map, shift_map, ime_map, ime_shift_map) {
-    TypeAnalyzer.ChangeLayout(name)
-    ResetCombinations()
-    if name != "" {
-        try {
-            WriteConfig(name, "Settings", "StartupLayout")
-        } catch {
-        }
-    }
-    global QWERTY_CHARS
-    for i, keyObj in LAYOUT_KEYS {
-        c := QWERTY_CHARS[i]
-        key_text := EntryName(c)
-        if (!layout_map.Has(key_text))
-            layout_map[key_text] := ""
-        if (!shift_map.Has(key_text))
-            shift_map[key_text] := ""
-        keyObj.SetKey(layout_map[key_text], shift_map[key_text])
-        keyObj.SetMode(1, -1)
-    }
-    ResetIME() ; IME ON 時の個別設定を一旦リセット
-
-    for i, keyObj in LAYOUT_KEYS {
-        c := QWERTY_CHARS[i]
-        key_text := EntryName(c)
-        if (!ime_map.Has(key_text))
-            ime_map[key_text] := ""
-        if (!ime_shift_map.Has(key_text))
-            ime_shift_map[key_text] := ""
-        keyObj.SetImeKey(ime_map[key_text], ime_shift_map[key_text])
-        keyObj.SetMode(-1, 0)
-    }
 }
 
 /**
@@ -1799,7 +1848,7 @@ ApplyLayoutFromIni2(section) {
     ime_shift_map.Default := ""
 
     ; 基本レイアウトの設定
-    StoreLayoutMap(name, layout_map, shift_map, ime_map, ime_shift_map)
+    KeyLayout.StoreFromMap(name, layout_map, shift_map, ime_map, ime_shift_map)
 
     ; --- 追加: Mode 4 コンビネーションの動的読み込み ---
     ApplyCombinationsFromIni(layout_sec, "m_", false)  ; IME OFF 用
@@ -2233,56 +2282,6 @@ ApplyLayerLayoutFromIni(layer_id, section) {
         keyObj.SetLayerKey(-1, layer_id, layout_map.Get(name, ""))
     }
 
-}
-
-/**
- * 新しい IME-ON 時のキーレイアウトを保存・設定します。
- * @param {String} name - レイアウト名
- * @param {String} [layout="qwertyuiopasdfghjkl;zxcvbnm,./"] - 新しい IME-ON 時のキー配列文字列
- * @param {String} [num_layout="1234567890-"] - 新しい IME-ON 時の数字列配列文字列
- * @param {String} [shift_layout=""] - Shift 時のキー配列文字列
- * @param {String} [shift_num=""] - Shift 時の数字列配列文字列
- */
-StoreIMELayout(name, layout := "qwertyuiopasdfghjkl;zxcvbnm,./", num_layout := "1234567890-", shift_layout :=
-    "",
-    shift_num := "") {
-    TypeAnalyzer.ChangeLayout(name)
-    if name != "" {
-        try {
-            WriteConfig(name, "Settings", "StartupLayout")
-        } catch {
-        }
-    }
-
-    l_num := LayoutString(num_layout), l_snum := LayoutString(shift_num)
-    for i, keyObj in LAYOUT_NUM_KEYS {
-        keyObj.SetIMEKey(l_num.GetElement(i), l_snum.GetElement(i))
-    }
-    l_char := LayoutString(layout), l_schar := LayoutString(shift_layout)
-    for i, keyObj in LAYOUT_30_KEYS {
-        keyObj.SetIMEKey(l_char.GetElement(i), l_schar.GetElement(i))
-    }
-}
-
-/**
- * すべてのキー配列オブジェクトに対し、指定されたキーレイアウト定義から IME ON 時のキーマッピングを設定・保存します。
- * @param {String} name - レイアウト識別名
- * @param {String} [layout="1234567890-^¥qwertyuiop@[asdfghjkl;:]zxcvbnm,./\"] - 数字・記号を含む全キー配置文字列
- * @param {String} [shift_layout=""] - Shift 時の全キー配置文字列
- */
-StoreIMELayout2(name, layout := "1234567890-^¥qwertyuiop@[asdfghjkl;:]zxcvbnm,./\", shift_layout := "") {
-    TypeAnalyzer.ChangeLayout(name)
-    if name != "" {
-        try {
-            WriteConfig(name, "Settings", "StartupLayout")
-        } catch {
-        }
-    }
-
-    l := LayoutString(layout), ls := LayoutString(shift_layout)
-    for i, keyObj in LAYOUT_KEYS {
-        keyObj.SetIMEKey(l.GetElement(i), ls.GetElement(i))
-    }
 }
 
 /**

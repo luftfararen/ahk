@@ -4,43 +4,43 @@
  * キーレイアウトを「Qwerty配列」に変更する
  */
 ChangeQwertyLayout() {
-    StoreLayout("Qwerty[Built-in]", "qwertyuiopasdfghjkl;zxcvbnm,./")
+    KeyLayout.Store("Qwerty[Built-in]", "qwertyuiopasdfghjkl;zxcvbnm,./")
     ResetIME()
-    ShowOSD(TypeAnalyzer.current_layout . " layout")
+    KeyLayout.ShowOSD()
 }
 
 /**
  * キーレイアウトを「大西配列」に変更する
  */
 ChangeOonishiLayout() {
-    StoreLayout("Oonishi[Built-in]", "qlu,.fwrypeiao-ktnshzxcv;gdmjb", "1234567890/")
+    KeyLayout.Store("Oonishi[Built-in]", "qlu,.fwrypeiao-ktnshzxcv;gdmjb", "1234567890/")
     ResetIME()
-    ShowOSD(TypeAnalyzer.current_layout . " layout")
+    KeyLayout.ShowOSD()
 }
 
 /**
  * キーレイアウトを「Colemak配列」に変更する
  */
 ChangeColemakLayout() {
-    StoreLayout("Colemak[Built-in]", "qwfpgjluy;arstdhneiozxcvbkm,./")
+    KeyLayout.Store("Colemak[Built-in]", "qwfpgjluy;arstdhneiozxcvbkm,./")
     ResetIME()
-    ShowOSD(TypeAnalyzer.current_layout . " layout")
+    KeyLayout.ShowOSD()
 }
 
 /**
  * Changes layout to "FMIX12f".
  */
 ChangeFMIX12f_Layout() {
-    StoreLayout("FMIX12f[Built-in]", "qwfrkylup;asdtghneiozxcvbjm,./")
+    KeyLayout.Store("FMIX12f[Built-in]", "qwfrkylup;asdtghneiozxcvbjm,./")
     ResetIME()
-    ShowOSD(TypeAnalyzer.current_layout . " layout")
+    KeyLayout.ShowOSD()
 }
 
 /**
  * Changes layout to "FMIX12f-FMIX13fR".
  */
 ChangeFMIX12f_FMIX13fR_Layout() {
-    StoreLayout("FMIX12f-13fR[Built-in]", "qwfrkylup;asdtghneiozxcvbjm,./")
+    KeyLayout.Store("FMIX12f-13fR[Built-in]", "qwfrkylup;asdtghneiozxcvbjm,./")
     ResetIME()
 
     global e, r, t, u, d
@@ -50,13 +50,13 @@ ChangeFMIX12f_FMIX13fR_Layout() {
     t.SetImeKey("f")
     d.SetImeKey("k")
 
-    ShowOSD(TypeAnalyzer.current_layout . " layout")
+    KeyLayout.ShowOSD()
 }
 /**
  * Changes layout to "FMIX14-FMIX14R".
  */
 ChangeFMIX14_FMIX14R_Layout() {
-    StoreLayout("FMIX14-14R[Built-in]", "qwldkylup;asrtghneiozxcvbjm,./")
+    KeyLayout.Store("FMIX14-14R[Built-in]", "qwldkylup;asrtghneiozxcvbjm,./")
     ResetIME()
 
     global e, r, t, u, d
@@ -66,7 +66,7 @@ ChangeFMIX14_FMIX14R_Layout() {
     t.SetImeKey("l")
     d.SetImeKey("k")
 
-    ShowOSD(TypeAnalyzer.current_layout . " layout")
+    KeyLayout.ShowOSD()
 }
 
 /**
@@ -93,11 +93,11 @@ ChangeMinatoLayoutImpl(ei := True) {
     v.SetImeKey("h", "v")
     b.SetImeKey("b", "v")
     y.SetImeKey("ye", "y")
-    u.SetImeKey("yu", "{BS}")
+    u.SetImeKey("yu", "yunn")
     i.SetImeKey("u", "unn")
-    o.SetImeKey("yo")
+    o.SetImeKey("yo", "yonn")
     p.SetImeKey("ou")
-    h.SetImeKey(";", "yann")
+    h.SetImeKey(";")
     j.SetImeKey("a", "ann")
     if ei {
         k.SetImeKey("e", "enn")
@@ -108,12 +108,10 @@ ChangeMinatoLayoutImpl(ei := True) {
     }
     semicolon.SetImeKey("o", "onn")
     n.SetImeKey("-", "a-")
-    m.SetImeKey("ya", "y-")
-
+    m.SetImeKey("ya", "yann")
     rm := CreateKeyMap()
     global LAYOUT_KEYS
     SetLKeyMode(LAYOUT_KEYS, -1, 6)
-
     target_layers := [j, k, i, l, semicolon, o, u, m] ; あいうえおやゆよ
     for layer_key in target_layers {
         RegistIMECombination(8, layer_key, d, "nn") ; ん
@@ -121,7 +119,6 @@ ChangeMinatoLayoutImpl(ei := True) {
         RegistIMECombination(8, layer_key, v, "ltu", "ta", "{BS}te") ;
         RegistIMECombination(8, layer_key, e, "ru", "{BS}rareru") ;
     }
-
     RegistIMECombination(7, rm["k"], rm["t"], "oto") ;こと
     RegistIMECombination(7, rm["k"], r, "ara") ;から
     RegistIMECombination(7, rm["o"], j, "u") ;
@@ -141,17 +138,17 @@ ChangeMinatoLayoutImpl(ei := True) {
  * FMIX13を英語入力用、湊配列を日本語入力用として変更する。
  */
 ChangeFMIX13_Minato_Layout() {
-    StoreLayout("FMIX13-Minato[Built-in]", "qwrlkyfup;asdtghneiozxcvbjm,./")
+    KeyLayout.Store("FMIX13-Minato[Built-in]", "qwrlkyfup;asdtghneiozxcvbjm,./")
     ChangeMinatoLayoutImpl()
     InitModLayer()
-    ShowOSD(TypeAnalyzer.current_layout . " layout")
+    KeyLayout.ShowOSD()
 }
 
 /**
  * FMIX15を英語入力用、FMIX15Rを日本語入力用として変更する。
  */
 ChangeFMIX15_FMIX15R_Layout() {
-    StoreLayout("FMIX15-FMIX15R[Built-in]", "qwldkjfuy;asrtghneiozxcvbpm,./")
+    KeyLayout.Store("FMIX15-FMIX15R[Built-in]", "qwldkjfuy;asrtghneiozxcvbpm,./")
 
     global e, t, d
 
@@ -161,57 +158,61 @@ ChangeFMIX15_FMIX15R_Layout() {
     d.SetImeKey("k")
 
     InitModLayer()
-    ShowOSD(TypeAnalyzer.current_layout . " layout")
+    KeyLayout.ShowOSD()
 }
 
 /**
  * FMIX13f配列を英語入力用、湊配列を日本語入力用として変更する。
  */
 ChangeFMIX13f_Minato_Layout() {
-    StoreLayout("FMIX13f-Minato[Built-in]", "qwrfkylup;asdtghneiozxcvbjm,./")
+    KeyLayout.Store("FMIX13f-Minato[Built-in]", "qwrfkylup;asdtghneiozxcvbjm,./")
     ChangeMinatoLayoutImpl()
     InitModLayer()
-    ShowOSD(TypeAnalyzer.current_layout . " layout")
+    KeyLayout.ShowOSD()
 }
 
 /**
  * TFカスタム配列を英語入力用、湊配列を日本語入力用として変更する。
  */
 ChangeTF_Minato_Layout() {
-    StoreLayout("TF-Minato[Built-in]", "qwerfylupjasdtgnheiozxcvbkm,./")
+    KeyLayout.Store("TF-Minato[Built-in]", "qwerfylupjasdtgnheiozxcvbkm,./")
     ChangeMinatoLayoutImpl()
     InitModLayer()
-    ShowOSD(TypeAnalyzer.current_layout . " layout")
+    KeyLayout.ShowOSD()
 }
-
-/**
- * TF配列1を英語入力用、湊配列を日本語入力用として変更する。
- */
-; ChangeTF1_Minato_Layout() {
-;     StoreLayout("TF1-Minato[Built-in]", "qwerfylupjasdtgnheiozxcvbkm,./")
-;     ChangeMinatoLayoutImpl()
-;     InitModLayer()
-;     ShowOSD(TypeAnalyzer.current_layout . " layout")
-; }
 
 /**
  * TF配列2を英語入力用、湊配列を日本語入力用として変更する。
  */
 ChangeTF2_1_Minato_Layout() {
-    StoreLayout("TF2_1-Minato[Built-in]", "qwerfylupjasdtghneiozxcvbkm,./")
+    KeyLayout.Store("TF2_1-Minato[Built-in]", "qwerfylupjasdtgnheiozxcvbkm,./")
     ChangeMinatoLayoutImpl()
     InitModLayer()
-    ShowOSD(TypeAnalyzer.current_layout . " layout")
+    KeyLayout.ShowOSD()
+}
+
+/**
+ * TF配列2を英語入力用、湊配列を日本語入力用として変更する。
+ */
+ChangeTF2_1a_Minato2_Layout() {
+    KeyLayout.Store("TF2_1a-Minato2[Built-in]", "qwerfylupjasdtgnheiozxcvbkm,./")
+    ChangeMinatoLayoutImpl()
+    global a, j
+    j.SetImeKey("n", "ann")
+    a.SetImeKey("a", "(")
+
+    InitModLayer()
+    KeyLayout.ShowOSD()
 }
 
 /**
  * キーレイアウトを「STREAM1.5配列」に変更し、レイヤーを初期化します。
  */
 ChangeSTREAM1_5_Layout() {
-    StoreLayout("STREAM1.5[Built-in]", "qwrpkvcuy;asntgfheiozxldbjf,./", "1234567890-", "", "", true)
+    KeyLayout.Store("STREAM1.5[Built-in]", "qwrpkvcuy;asntgfheiozxldbjf,./", "1234567890-", "", "", true)
 
     InitModLayer()
-    ShowOSD(TypeAnalyzer.current_layout . " layout")
+    KeyLayout.ShowOSD()
 }
 
 SetLayerKeys(layout, mode, layer_id, keys) {
@@ -368,4 +369,26 @@ InitModLayer() {
     k0.SetLayerKey(mode, L_FUNC, B_F10)
     minus.SetLayerKey(mode, L_FUNC, B_F11)
     hat.SetLayerKey(mode, L_FUNC, B_F12)
+}
+
+ChangeLayout(layout_name) {
+    switch layout_name {
+        case "Qwerty[Built-in]": ChangeQwertyLayout()
+        case "Oonishi[Built-in]": ChangeOonishiLayout()
+        case "Colemak[Built-in]": ChangeColemakLayout()
+        case "FMIX12f[Built-in]": ChangeFMIX12f_Layout()
+        case "FMIX12f-13fR[Built-in]": ChangeFMIX12f_FMIX13fR_Layout()
+        case "FMIX14-14R[Built-in]": ChangeFMIX14_FMIX14R_Layout()
+        case "FMIX15-15R[Built-in]": ChangeFMIX15_FMIX15R_Layout()
+        case "FMIX13f-Minato[Built-in]": ChangeFMIX13f_Minato_Layout()
+        case "TF-Minato[Built-in]": ChangeTF_Minato_Layout()
+            ;case "TF1-Minato[Built-in]": ChangeTF1_Minato_Layout()
+        case "TF2_1-Minato[Built-in]": ChangeTF2_1_Minato_Layout()
+        case "TF2_1a-Minato2[Built-in]": ChangeTF2_1a_Minato2_Layout()
+        case "STREAM1.5[Built-in]": ChangeSTREAM1_5_Layout()
+        case "FMIX13-Minato[Built-in]": ChangeFMIX13_Minato_Layout()
+        default:
+            return false
+    }
+    return true
 }

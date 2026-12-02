@@ -38,7 +38,7 @@ sc079:: ToggleImeState() ; Convert
 ; --- レイアウト切り替え ---
 #r:: ChangeFMIX14_FMIX14R_Layout()
 #t:: ChangeTF_Minato_Layout()
-;#w:: ChangeTF1_Minato_Layout()
+#j:: ChangeTF2_1a_Minato2_Layout
 #x:: ChangeTF2_1_Minato_Layout()
 #s:: ChangeSTREAM1_5_Layout()
 #m:: ChangeFMIX13f_Minato_Layout()
