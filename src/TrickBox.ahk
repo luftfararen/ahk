@@ -2318,6 +2318,8 @@ Init() {
         TraySetIcon("TrickBox.ico")
     }
 
+    RegistWords.Load()
+
     ; 8. タイマーの開始 (初期化完了後に実行)
     SetTimer(TimerEvent, 200)
 

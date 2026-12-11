@@ -64,6 +64,18 @@ sc033:: IMEIndicator.CycleImeIndicatorMode()
 #up:: MouseSpeed.IncSpeed() ; Win+Up
 #down:: MouseSpeed.DecSpeed() ; Win+Down
 #HotIf
+#HotIf Layers.State(L_SYMBOL1)
+1:: RegistWords.Send(1)
+2:: RegistWords.Send(2)
+3:: RegistWords.Send(3)
+4:: RegistWords.Send(4)
+5:: RegistWords.Send(5)
+6:: RegistWords.Send(6)
+7:: RegistWords.Send(7)
+8:: RegistWords.Send(8)
+9:: RegistWords.Send(9)
+#HotIf
+
 ; ============================================================================
 ; グローバルホットキー (RKey / LKey バインド)
 ; ============================================================================

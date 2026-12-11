@@ -198,8 +198,11 @@ ChangeTF2_1a_Minato2_Layout() {
     KeyLayout.Store("TF2_1a-Minato2[Built-in]", "qwerfylupjasdtgnheiozxcvbkm,./")
     ChangeMinatoLayoutImpl()
     global a, j
-    j.SetImeKey("n", "ann")
-    a.SetImeKey("a", "(")
+    ; j.SetImeKey("n", "ann")
+    ; a.SetImeKey("a", "(")
+    y.SetImeKey("y")
+    o.SetImeKey("y")
+    u.SetImeKey("o")
 
     InitModLayer()
     KeyLayout.ShowOSD()

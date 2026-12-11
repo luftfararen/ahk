@@ -2727,3 +2727,15 @@ class IMEIndicator {
     }
 
 } ;class IMEIndicator
+
+class RegistWords {
+    static words := []
+    static Load() {
+        loop 9 {
+            RegistWords.words.Push(ReadConfig("RegistWords", A_Index, ""))
+        }
+    }
+    static Send(i) {
+        Send(RegistWords.words[i])
+    }
+}

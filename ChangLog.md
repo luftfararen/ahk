@@ -3,6 +3,44 @@
 All notable changes to this project will be documented in this file.
 The format is maintained in English with comprehensive technical details.
 
+## [2026-12-11] - Add RegistWords Feature and Refine TF2_1a-Minato2 Preset
+
+### Overview
+
+- **Category**: Feature Enhancement / Configuration
+- **Affected Files**: `src/Utils.ahk`, `src/Handler.ahk`, `src/TrickBox.ahk`, `src/TrickBoxExp.ahk`, `src/Preset.ahk`, `src/config_sample.ini`
+- **Summary**: Added `RegistWords` class to load and send up to 9 user-defined registered phrases/words from `config.ini` (`[RegistWords]` section) via `L_SYMBOL1` + `1`..`9` hotkeys, and adjusted `ChangeTF2_1a_Minato2_Layout()` IME key mappings.
+
+### Technical Changes
+
+- **`src/Utils.ahk`**:
+  - Added `RegistWords` class with `Load()` (reads keys `1`..`9` from `[RegistWords]` in `config.ini`) and `Send(i)`.
+- **`src/Handler.ahk`**:
+  - Added `#HotIf Layers.State(L_SYMBOL1)` hotkeys `1`..`9` dispatching to `RegistWords.Send(1..9)`.
+- **`src/TrickBox.ahk` & `src/TrickBoxExp.ahk`**:
+  - Added `RegistWords.Load()` call in `Init()`.
+- **`src/config_sample.ini`**:
+  - Added sample `[RegistWords]` section with keys `1`..`9`.
+- **`src/Preset.ahk`**:
+  - Updated `ChangeTF2_1a_Minato2_Layout()` IME key mappings (`y`, `o`, `u`).
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate` across `src/TrickBox.ahk`, `src/TrickBoxExp.ahk`, `src/Utils.ahk`, `src/Preset.ahk`, and `src/Handler.ahk` (all exit code 0).
+- Executed `test/test_hold_mode.ahk` (138 passed, 0 failed).
+
+### Suggested Commit Message
+
+```text
+feat(words): add RegistWords quick-send feature and update Minato2 preset
+
+- Add RegistWords class in Utils.ahk to load and send 1..9 phrases from INI
+- Bind L_SYMBOL1 + 1..9 hotkeys in Handler.ahk to RegistWords.Send()
+- Call RegistWords.Load() in TrickBox.ahk and TrickBoxExp.ahk Init()
+- Add [RegistWords] sample section to config_sample.ini
+- Adjust ChangeTF2_1a_Minato2_Layout() IME mappings in Preset.ahk
+```
+
 ## [2026-12-03] - Encapsulate Layout Management in KeyLayout Class and Update Presets
 
 ### Overview
