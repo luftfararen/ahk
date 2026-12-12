@@ -38,23 +38,23 @@ sc079:: ToggleImeState() ; Convert
 ; --- レイアウト切り替え ---
 #r:: ChangeFMIX14_FMIX14R_Layout()
 #t:: ChangeTF_Minato_Layout()
-;#w:: ChangeTF1_Minato_Layout()
+#j:: ChangeTF2_1a_Minato2_Layout
 #x:: ChangeTF2_1_Minato_Layout()
 #s:: ChangeSTREAM1_5_Layout()
 #m:: ChangeFMIX13f_Minato_Layout()
 #q:: ChangeQwertyLayout()
 #o:: ChangeOonishiLayout()
 #c:: ChangeColemakLayout()
-#1:: LoadLayoutFromIni(1)
-#2:: LoadLayoutFromIni(2)
-#3:: LoadLayoutFromIni(3)
-#4:: LoadLayoutFromIni(4)
-#5:: LoadLayoutFromIni(5)
-#6:: LoadLayoutFromIni(6)
-#7:: LoadLayoutFromIni(7)
-#8:: LoadLayoutFromIni(8)
-#9:: LoadLayoutFromIni(9)
-#0:: LoadLayoutFromIni(0)
+^#1:: LoadLayoutFromIni(1)
+^#2:: LoadLayoutFromIni(2)
+^#3:: LoadLayoutFromIni(3)
+^#4:: LoadLayoutFromIni(4)
+^#5:: LoadLayoutFromIni(5)
+^#6:: LoadLayoutFromIni(6)
+^#7:: LoadLayoutFromIni(7)
+^#8:: LoadLayoutFromIni(8)
+^#9:: LoadLayoutFromIni(9)
+^#0:: LoadLayoutFromIni(0)
 #sc033:: IMEIndicator.CycleImeIndicatorMode()
 sc033:: IMEIndicator.CycleImeIndicatorMode()
 #.:: TypeAnalyzer.ToggleLogging()
@@ -63,7 +63,18 @@ sc033:: IMEIndicator.CycleImeIndicatorMode()
 ; --- マウス速度 ---
 #up:: MouseSpeed.IncSpeed() ; Win+Up
 #down:: MouseSpeed.DecSpeed() ; Win+Down
+
+#1:: RegistWords.Send(1)
+#2:: RegistWords.Send(2)
+#3:: RegistWords.Send(3)
+#4:: RegistWords.Send(4)
+#5:: RegistWords.Send(5)
+#6:: RegistWords.Send(6)
+#7:: RegistWords.Send(7)
+#8:: RegistWords.Send(8)
+#9:: RegistWords.Send(9)
 #HotIf
+
 ; ============================================================================
 ; グローバルホットキー (RKey / LKey バインド)
 ; ============================================================================

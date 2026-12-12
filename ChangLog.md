@@ -3,6 +3,121 @@
 All notable changes to this project will be documented in this file.
 The format is maintained in English with comprehensive technical details.
 
+## [2026-12-12] - Fix INI Layout Loading, Caret Symbol Escaping, and Layer Defaults
+
+### Overview
+
+- **Category**: Bug Fix / Refactoring
+- **Affected Files**: `src/Utils.ahk`, `src/TrickBox.ahk`, `src/Handler.ahk`, `src/Preset.ahk`, `readme.adoc` (plus removal of `src/TrickBoxExp.ahk`)
+- **Summary**: Fixed `KeyLayout.StoreFromMap` static method invocation, preserved default `InitModLayer()` settings when loading INI layouts without layer sections, fixed single-character `^` symbol escaping in `BuildSendText()`, changed `LoadLayoutFromIni` hotkeys from `+#1..0` to `#1..0`, and unified terminology in `readme.adoc`.
+
+### Technical Changes
+
+- **`src/Utils.ahk`**:
+  - Marked `KeyLayout.StoreFromMap()` as `static` so it can be called directly on the `KeyLayout` class.
+  - Updated `ApplyLayerLayoutFromIni()` to return early when `layout_map.Count == 0`, preventing empty INI sections from clearing default layer bindings.
+  - Updated `BuildSendText()` to check `StrLen(text) > 1 && HasModifierSymbols(text)`, ensuring single-character symbols like `^` are properly escaped to `{^}` via `ParseIniValue()`.
+- **`src/TrickBox.ahk`**:
+  - Added `InitModLayer()` call in `LoadLayoutFromIni()` before applying INI layer overrides so default layers remain active when unconfigured in INI.
+- **`src/Handler.ahk`**:
+  - Changed INI layout switching hotkeys under `L_NAVI_CTRL` from `+#1`..`+#0` to `#1`..`#0` to match other layout hotkeys and avoid Windows `Win+Shift+Number` conflicts.
+- **`readme.adoc`**:
+  - Unified Japanese terminology (`プレフィクス` -> `プレフィックス`).
+- **`src/TrickBoxExp.ahk`**:
+  - Removed `src/TrickBoxExp.ahk` (staged deletion).
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate` across `src/TrickBox.ahk`, `src/Utils.ahk`, `src/Handler.ahk`, and `src/Preset.ahk` (all exit code 0).
+
+### Suggested Commit Message
+
+```text
+fix(ini): fix INI layout loading, layer defaults, and caret escaping
+
+- Make KeyLayout.StoreFromMap static in Utils.ahk
+- Preserve InitModLayer() defaults when INI has no layer overrides
+- Fix BuildSendText() escaping for single-character modifier symbols like ^
+- Change LoadLayoutFromIni hotkeys from +#1..0 to #1..0 in Handler.ahk
+- Remove TrickBoxExp.ahk and unify terminology in readme.adoc
+```
+
+## [2026-12-11] - Add RegistWords Feature and Refine TF2_1a-Minato2 Preset
+
+### Overview
+
+- **Category**: Feature Enhancement / Configuration
+- **Affected Files**: `src/Utils.ahk`, `src/Handler.ahk`, `src/TrickBox.ahk`, `src/TrickBoxExp.ahk`, `src/Preset.ahk`, `src/config_sample.ini`
+- **Summary**: Added `RegistWords` class to load and send up to 9 user-defined registered phrases/words from `config.ini` (`[RegistWords]` section) via `L_SYMBOL1` + `1`..`9` hotkeys, and adjusted `ChangeTF2_1a_Minato2_Layout()` IME key mappings.
+
+### Technical Changes
+
+- **`src/Utils.ahk`**:
+  - Added `RegistWords` class with `Load()` (reads keys `1`..`9` from `[RegistWords]` in `config.ini`) and `Send(i)`.
+- **`src/Handler.ahk`**:
+  - Added `#HotIf Layers.State(L_SYMBOL1)` hotkeys `1`..`9` dispatching to `RegistWords.Send(1..9)`.
+- **`src/TrickBox.ahk` & `src/TrickBoxExp.ahk`**:
+  - Added `RegistWords.Load()` call in `Init()`.
+- **`src/config_sample.ini`**:
+  - Added sample `[RegistWords]` section with keys `1`..`9`.
+- **`src/Preset.ahk`**:
+  - Updated `ChangeTF2_1a_Minato2_Layout()` IME key mappings (`y`, `o`, `u`).
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate` across `src/TrickBox.ahk`, `src/TrickBoxExp.ahk`, `src/Utils.ahk`, `src/Preset.ahk`, and `src/Handler.ahk` (all exit code 0).
+- Executed `test/test_hold_mode.ahk` (138 passed, 0 failed).
+
+### Suggested Commit Message
+
+```text
+feat(words): add RegistWords quick-send feature and update Minato2 preset
+
+- Add RegistWords class in Utils.ahk to load and send 1..9 phrases from INI
+- Bind L_SYMBOL1 + 1..9 hotkeys in Handler.ahk to RegistWords.Send()
+- Call RegistWords.Load() in TrickBox.ahk and TrickBoxExp.ahk Init()
+- Add [RegistWords] sample section to config_sample.ini
+- Adjust ChangeTF2_1a_Minato2_Layout() IME mappings in Preset.ahk
+```
+
+## [2026-12-03] - Encapsulate Layout Management in KeyLayout Class and Update Presets
+
+### Overview
+
+- **Category**: Refactoring / Feature Enhancement
+- **Affected Files**: `src/Utils.ahk`, `src/Preset.ahk`, `src/TrickBox.ahk`, `src/Handler.ahk`
+- **Summary**: Extracted layout storage, mapping, and OSD display responsibilities from global functions and `TypeAnalyzer` into a dedicated `KeyLayout` class in `src/Utils.ahk`. Updated all preset definitions, `TrickBox.ahk` initialization/loading, and `Handler.ahk` hotkeys accordingly.
+
+### Technical Changes
+
+- **`src/Utils.ahk`**:
+  - Introduced/consolidated `KeyLayout` class (`KeyLayout.Store()`, `KeyLayout.StoreIME()`, `KeyLayout.ShowOSD()`, `KeyLayout.current_layout`), removing `current_layout` from `TypeAnalyzer` and replacing standalone `StoreLayout` / `StoreIMELayout` / `MakeLayoutMap` functions.
+- **`src/Preset.ahk`**:
+  - Migrated all `StoreLayout` / `StoreIMELayout` calls to `KeyLayout.Store` / `KeyLayout.StoreIME` and `ShowOSD(...)` calls to `KeyLayout.ShowOSD()`.
+  - Adjusted IME key mappings and added/updated Minato layout presets.
+- **`src/TrickBox.ahk`**:
+  - Simplified `LoadLayoutConfig()` to delegate built-in layout switching to `ChangeLayout(layout_name)` before falling back to `LoadLayoutFromIni(layout_name)`.
+  - Updated `ApplyLayoutFromIni()` and `Init()` to use `KeyLayout.Store`, `KeyLayout.StoreIME`, and `KeyLayout.current_layout`.
+  - Adjusted `TimerEvent` interval to `200` ms and removed legacy `Playgrounds.ico` fallback.
+- **`src/Handler.ahk`**:
+  - Replaced commented `#w` hotkey with `#j:: ChangeTF2_1a_Minato2_Layout`.
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate` across `src/TrickBox.ahk`, `src/TrickBoxExp.ahk`, `src/Utils.ahk`, `src/Preset.ahk`, and `src/Handler.ahk` (all exit code 0).
+- Executed `test/test_hold_mode.ahk` (138 passed, 0 failed).
+
+### Suggested Commit Message
+
+```text
+refactor(layout): encapsulate layout management in KeyLayout class
+
+- Move layout storage, mapping, and OSD display into KeyLayout in Utils.ahk
+- Update Preset.ahk and TrickBox.ahk to use KeyLayout.Store/StoreIME/ShowOSD
+- Simplify LoadLayoutConfig() in TrickBox.ahk using ChangeLayout()
+- Update layout switching hotkey in Handler.ahk
+```
+
 ## [2026-11-30] - Refactor ModKey M10/M11/M14 into Reserved Slots and Refine State2ModKeyId
 
 ### Overview
