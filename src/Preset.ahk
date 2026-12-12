@@ -140,7 +140,6 @@ ChangeMinatoLayoutImpl(ei := True) {
 ChangeFMIX13_Minato_Layout() {
     KeyLayout.Store("FMIX13-Minato[Built-in]", "qwrlkyfup;asdtghneiozxcvbjm,./")
     ChangeMinatoLayoutImpl()
-    InitModLayer()
     KeyLayout.ShowOSD()
 }
 
@@ -157,7 +156,6 @@ ChangeFMIX15_FMIX15R_Layout() {
     t.SetImeKey("l")
     d.SetImeKey("k")
 
-    InitModLayer()
     KeyLayout.ShowOSD()
 }
 
@@ -167,7 +165,6 @@ ChangeFMIX15_FMIX15R_Layout() {
 ChangeFMIX13f_Minato_Layout() {
     KeyLayout.Store("FMIX13f-Minato[Built-in]", "qwrfkylup;asdtghneiozxcvbjm,./")
     ChangeMinatoLayoutImpl()
-    InitModLayer()
     KeyLayout.ShowOSD()
 }
 
@@ -177,7 +174,6 @@ ChangeFMIX13f_Minato_Layout() {
 ChangeTF_Minato_Layout() {
     KeyLayout.Store("TF-Minato[Built-in]", "qwerfylupjasdtgnheiozxcvbkm,./")
     ChangeMinatoLayoutImpl()
-    InitModLayer()
     KeyLayout.ShowOSD()
 }
 
@@ -187,7 +183,6 @@ ChangeTF_Minato_Layout() {
 ChangeTF2_1_Minato_Layout() {
     KeyLayout.Store("TF2_1-Minato[Built-in]", "qwerfylupjasdtgnheiozxcvbkm,./")
     ChangeMinatoLayoutImpl()
-    InitModLayer()
     KeyLayout.ShowOSD()
 }
 
@@ -204,7 +199,19 @@ ChangeTF2_1a_Minato2_Layout() {
     o.SetImeKey("y")
     u.SetImeKey("o")
 
-    InitModLayer()
+    KeyLayout.ShowOSD()
+}
+
+ChangeTF2_2a_Minato3_Layout() {
+    KeyLayout.Store("TF2_1a-Minato2[Built-in]", "qwerfylupjasdtgnheiozxcvbkm,./")
+    ChangeMinatoLayoutImpl()
+    global a, j
+    ; j.SetImeKey("n", "ann")
+    ; a.SetImeKey("a", "(")
+    m.SetImeKey("ai")
+    o.SetImeKey("y")
+    u.SetImeKey("o")
+
     KeyLayout.ShowOSD()
 }
 
@@ -213,8 +220,6 @@ ChangeTF2_1a_Minato2_Layout() {
  */
 ChangeSTREAM1_5_Layout() {
     KeyLayout.Store("STREAM1.5[Built-in]", "qwrpkvcuy;asntgfheiozxldbjf,./", "1234567890-", "", "", true)
-
-    InitModLayer()
     KeyLayout.ShowOSD()
 }
 

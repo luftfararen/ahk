@@ -1384,7 +1384,7 @@ InitGlobalKeys() {
     LAYOUT_SPECIAL_KEYS := [space, tab, noconv, conv, f14, enter, up, down, left, right]
     LAYOUT_SPECIAL_NAMES := ["space", "tab", "noconv", "conv", "f14", "enter", "up", "down", "left", "right"]
 
-    LAYOUT_NUM_KEYS := [k1, k2, k3, k4, k5, k6, k7, k8, k9, k0, minus]
+    LAYOUT_NUM_KEYS := [k1, k2, k3, k4, k5, k6, k7, k8, k9, k0, minus, hat, yen]
     LAYOUT_30_KEYS := [
         q, w, e, r, t, y, u, i, o, p,
         a, s, d, f, g, h, j, k, l, semicolon,
@@ -2104,6 +2104,7 @@ LoadLayoutFromIni(index) {
             success := true
     } else if ver = "2" {
         if ApplyLayoutFromIni2(index) {
+            InitModLayer()
             ApplyLayerLayoutFromIni(L_NAVI_CTRL, "NAVI_CTRL")
             ApplyLayerLayoutFromIni(L_SYMBOL_NUM, "SYMBOL_NUM")
             ApplyLayerLayoutFromIni(L_SYMBOL1, "SYMBOL1")
@@ -2131,7 +2132,7 @@ ApplyLayoutFromIni(index) {
     if name = ""
         return false
     layout := ReadConfig(index, "Layout", "")
-    num := ReadConfig(index, "Num", "1234567890-") L
+    num := ReadConfig(index, "Num", "1234567890-^\") L
     shift_layout := ReadConfig(index, "ShiftLayout", "")
     shift_num := ReadConfig(index, "ShiftNum", "")
 
@@ -2299,15 +2300,10 @@ Init() {
     global layer_id_to_mod_key_id
     layer_id_to_mod_key_id := [M1, M2, M3, M4, [M5, M6], M7, M8, M9]
 
-    ; 4. レイヤーとレイアウトの適用
     InitModLayer()
 
-    ; 5. UI/GUI関連の初期化
-    IMEIndicator.Init()
-
-    ; 6. レイアウト設定・ログの読み込み
+    ; 6. レイアウト設定
     LoadLayoutConfig() ; LKey.LoadConfig(), Layes..LoadConfig(),
-    TypeAnalyzer.Load() ;TypeAnalyzer.LoadConfig()
 
     ; 7. トレイメニューやUIの設定
     A_TrayMenu.Add() ; セパレータ
@@ -2318,7 +2314,7 @@ Init() {
         TraySetIcon("TrickBox.ico")
     }
 
-    RegistWords.Load()
+    InitUtils()
 
     ; 8. タイマーの開始 (初期化完了後に実行)
     SetTimer(TimerEvent, 200)

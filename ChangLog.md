@@ -3,6 +3,45 @@
 All notable changes to this project will be documented in this file.
 The format is maintained in English with comprehensive technical details.
 
+## [2026-12-12] - Fix INI Layout Loading, Caret Symbol Escaping, and Layer Defaults
+
+### Overview
+
+- **Category**: Bug Fix / Refactoring
+- **Affected Files**: `src/Utils.ahk`, `src/TrickBox.ahk`, `src/Handler.ahk`, `src/Preset.ahk`, `readme.adoc` (plus removal of `src/TrickBoxExp.ahk`)
+- **Summary**: Fixed `KeyLayout.StoreFromMap` static method invocation, preserved default `InitModLayer()` settings when loading INI layouts without layer sections, fixed single-character `^` symbol escaping in `BuildSendText()`, changed `LoadLayoutFromIni` hotkeys from `+#1..0` to `#1..0`, and unified terminology in `readme.adoc`.
+
+### Technical Changes
+
+- **`src/Utils.ahk`**:
+  - Marked `KeyLayout.StoreFromMap()` as `static` so it can be called directly on the `KeyLayout` class.
+  - Updated `ApplyLayerLayoutFromIni()` to return early when `layout_map.Count == 0`, preventing empty INI sections from clearing default layer bindings.
+  - Updated `BuildSendText()` to check `StrLen(text) > 1 && HasModifierSymbols(text)`, ensuring single-character symbols like `^` are properly escaped to `{^}` via `ParseIniValue()`.
+- **`src/TrickBox.ahk`**:
+  - Added `InitModLayer()` call in `LoadLayoutFromIni()` before applying INI layer overrides so default layers remain active when unconfigured in INI.
+- **`src/Handler.ahk`**:
+  - Changed INI layout switching hotkeys under `L_NAVI_CTRL` from `+#1`..`+#0` to `#1`..`#0` to match other layout hotkeys and avoid Windows `Win+Shift+Number` conflicts.
+- **`readme.adoc`**:
+  - Unified Japanese terminology (`プレフィクス` -> `プレフィックス`).
+- **`src/TrickBoxExp.ahk`**:
+  - Removed `src/TrickBoxExp.ahk` (staged deletion).
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate` across `src/TrickBox.ahk`, `src/Utils.ahk`, `src/Handler.ahk`, and `src/Preset.ahk` (all exit code 0).
+
+### Suggested Commit Message
+
+```text
+fix(ini): fix INI layout loading, layer defaults, and caret escaping
+
+- Make KeyLayout.StoreFromMap static in Utils.ahk
+- Preserve InitModLayer() defaults when INI has no layer overrides
+- Fix BuildSendText() escaping for single-character modifier symbols like ^
+- Change LoadLayoutFromIni hotkeys from +#1..0 to #1..0 in Handler.ahk
+- Remove TrickBoxExp.ahk and unify terminology in readme.adoc
+```
+
 ## [2026-12-11] - Add RegistWords Feature and Refine TF2_1a-Minato2 Preset
 
 ### Overview

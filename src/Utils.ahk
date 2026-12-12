@@ -708,8 +708,8 @@ BuildSendText(text, prefix := "") {
     if text == "{none}"
         return "{none}"
 
-    ; {Blind} や 意図的な修飾記号付きマクロの場合はそのまま返す
-    if InStr(text, "{Blind}", false) || HasModifierSymbols(text)
+    ; {Blind} や 意図的な修飾記号付きマクロ（2文字以上）の場合はそのまま返す
+    if InStr(text, "{Blind}", false) || (StrLen(text) > 1 && HasModifierSymbols(text))
         return text
 
     ; 1文字の素の記号のみを安全にエスケープ（ただし単一波括弧の場合はスキップ）
@@ -1510,12 +1510,13 @@ class KeyLayout {
      * 現在のキーレイアウトを指定された設定に保存・適用します。
      * @param {String} name - レイアウト名
      * @param {String} layout - 保存するキーレイアウト文字列
-     * @param {String} [num_layout="1234567890-"] - 保存する数字列レイアウト文字列
+     * @param {String} [num_layout="1234567890-^¥"] - 保存する数字列レイアウト文字列
      * @param {String} [shift_layout=""] - Shift 時のキーレイアウト文字列
      * @param {String} [shift_num=""] - Shift 時の数字列レイアウト文字列
      * @param {Boolean} [ime=false] - IME ON 時にも同時に適用するかどうか
      */
-    static Store(name, layout, num_layout := "1234567890-", shift_layout := "", shift_num := "", ime := false) {
+    static Store(name, layout, num_layout := "1234567890-^¥", shift_layout := "", shift_num := "", ime := false) {
+
         ResetCombinations()
         this.current_layout := name
         if name != "" {
@@ -1572,7 +1573,7 @@ class KeyLayout {
      * @param {Map} ime_map - IME ON時キーマッピング
      * @param {Map} ime_shift_map - IME Shiftキーマッピング
      */
-    StoreFromMap(name, layout_map, shift_map, ime_map, ime_shift_map) {
+    static StoreFromMap(name, layout_map, shift_map, ime_map, ime_shift_map) {
         KeyLayout.current_layout := name
         TypeAnalyzer.ChangeLayout(name)
         ResetCombinations()
@@ -1614,7 +1615,7 @@ class KeyLayout {
      * @param {String} [shift_layout=""] - Shift 時のキー配列文字列
      * @param {String} [shift_num=""] - Shift 時の数字列配列文字列
      */
-    StoreIME(name, layout := "qwertyuiopasdfghjkl;zxcvbnm,./", num_layout := "1234567890-", shift_layout :=
+    StoreIME(name, layout := "qwertyuiopasdfghjkl;zxcvbnm,./", num_layout := "1234567890-^", shift_layout :=
         "",
         shift_num := "") {
         KeyLayout.current_layout := name
@@ -2270,6 +2271,11 @@ ApplyLayerLayoutFromIni(layer_id, section) {
 
     ReadEachLayoutFromIni(layout_map, section, "", ini_path)
 
+    ; config.ini に該当レイヤーの設定が存在しない場合はデフォルト設定を維持する
+    if (layout_map.Count == 0) {
+        return
+    }
+
     for i, keyObj in LAYOUT_KEYS {
         name := EntryName(QWERTY_CHARS[i])
 
@@ -2738,4 +2744,13 @@ class RegistWords {
     static Send(i) {
         Send(RegistWords.words[i])
     }
+}
+
+InitUtils() {
+    RegistWords.Load()
+
+    ;UI/GUI関連の初期化
+    IMEIndicator.Init()
+
+    TypeAnalyzer.Load() ;TypeAnalyzer.LoadConfig()
 }
