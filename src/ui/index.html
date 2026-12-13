@@ -144,6 +144,14 @@
                                 </div>
                                 <span class="help-text">同時押し（Mode=8）における誤爆防止のための判定遊び時間（LKey.b_time2に設定されます）。</span>
                             </div>
+                            <div class="form-group">
+                                <label for="setting-pre-stroke-buf">先行打鍵バッファ時間 (PreStrokeBuf)</label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="setting-pre-stroke-buf" class="form-control" min="0" max="500" step="5">
+                                    <span class="unit">ms</span>
+                                </div>
+                                <span class="help-text">レイヤーキーより先に通常キーが押された場合に同時押しとみなす猶予時間。</span>
+                            </div>
                             <div class="form-group toggle-group">
                                 <div class="toggle-control">
                                     <label class="switch">
@@ -153,6 +161,74 @@
                                     <span class="toggle-label">IMEインジケーター有効 (ImeIndicatorEnabled)</span>
                                 </div>
                                 <span class="help-text">IMEがONのとき、マウスカーソルに追従するドットを表示します。</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="setting-ime-indicator-mode">IMEインジケーター表示モード (ImeIndicatorMode)</label>
+                                <select id="setting-ime-indicator-mode" class="form-control">
+                                    <option value="0">0: 非表示</option>
+                                    <option value="1">1: キャレットに表示</option>
+                                    <option value="2">2: マウスカーソルに表示</option>
+                                    <option value="3">3: 両方に表示</option>
+                                </select>
+                                <span class="help-text">IME状態インジケーター（ドット）の表示先を選択します。</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="setting-color-japanese">日本語(IME ON)時の色 (ColorJapanese)</label>
+                                <input type="text" id="setting-color-japanese" class="form-control" placeholder="Red">
+                                <span class="help-text">IME ON時のドット色（色名または16進数カラーコード）。</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="setting-color-english">英語(IME OFF)時の色 (ColorEnglish)</label>
+                                <input type="text" id="setting-color-english" class="form-control" placeholder="Green">
+                                <span class="help-text">IME OFF時のドット色（色名または16進数カラーコード）。</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="setting-caret-dot-size">キャレットドットサイズ (CaretDotSize)</label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="setting-caret-dot-size" class="form-control" min="2" max="100" step="1">
+                                    <span class="unit">px</span>
+                                </div>
+                                <span class="help-text">キャレット付近に表示するドットの直径。</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="setting-caret-offset-x">キャレットXオフセット (CaretOffsetX)</label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="setting-caret-offset-x" class="form-control" min="-200" max="200" step="1">
+                                    <span class="unit">px</span>
+                                </div>
+                                <span class="help-text">キャレット位置からの水平オフセット。</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="setting-caret-offset-y">キャレットYオフセット (CaretOffsetY)</label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="setting-caret-offset-y" class="form-control" min="-200" max="200" step="1">
+                                    <span class="unit">px</span>
+                                </div>
+                                <span class="help-text">キャレット位置からの垂直オフセット。</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="setting-mouse-dot-size">マウスドットサイズ (MouseDotSize)</label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="setting-mouse-dot-size" class="form-control" min="2" max="100" step="1">
+                                    <span class="unit">px</span>
+                                </div>
+                                <span class="help-text">マウスカーソル付近に表示するドットの直径。</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="setting-mouse-offset-x">マウスXオフセット (MouseOffsetX)</label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="setting-mouse-offset-x" class="form-control" min="-200" max="200" step="1">
+                                    <span class="unit">px</span>
+                                </div>
+                                <span class="help-text">マウスカーソル位置からの水平オフセット。</span>
+                            </div>
+                            <div class="form-group">
+                                <label for="setting-mouse-offset-y">マウスYオフセット (MouseOffsetY)</label>
+                                <div class="input-with-unit">
+                                    <input type="number" id="setting-mouse-offset-y" class="form-control" min="-200" max="200" step="1">
+                                    <span class="unit">px</span>
+                                </div>
+                                <span class="help-text">マウスカーソル位置からの垂直オフセット。</span>
                             </div>
                             <div class="form-group toggle-group">
                                 <div class="toggle-control">

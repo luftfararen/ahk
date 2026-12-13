@@ -1587,11 +1587,13 @@ class KeyLayout {
         for i, keyObj in LAYOUT_KEYS {
             c := QWERTY_CHARS[i]
             key_text := EntryName(c)
-            if (!layout_map.Has(key_text))
-                layout_map[key_text] := ""
-            if (!shift_map.Has(key_text))
-                shift_map[key_text] := ""
-            keyObj.SetKey(layout_map[key_text], shift_map[key_text])
+            base_key := layout_map.Has(key_text) ? layout_map[key_text] : ""
+            ; 基本キーを割り当て（シフトされた状態のキーも一度割り当て）
+            keyObj.SetKey(base_key)
+            ; セクションにシフト状態の配列が設定されている場合に上書き
+            if (shift_map.Has(key_text) && shift_map[key_text] != "") {
+                keyObj.SetKey(base_key, shift_map[key_text])
+            }
             keyObj.SetMode(1, -1)
         }
         ResetIME() ; IME ON 時の個別設定を一旦リセット
@@ -1599,11 +1601,13 @@ class KeyLayout {
         for i, keyObj in LAYOUT_KEYS {
             c := QWERTY_CHARS[i]
             key_text := EntryName(c)
-            if (!ime_map.Has(key_text))
-                ime_map[key_text] := ""
-            if (!ime_shift_map.Has(key_text))
-                ime_shift_map[key_text] := ""
-            keyObj.SetImeKey(ime_map[key_text], ime_shift_map[key_text])
+            ime_key := ime_map.Has(key_text) ? ime_map[key_text] : ""
+            ; IME基本キーを割り当て（シフトされた状態のキーも一度割り当て）
+            keyObj.SetImeKey(ime_key)
+            ; セクションにシフト状態の配列が設定されている場合に上書き
+            if (ime_shift_map.Has(key_text) && ime_shift_map[key_text] != "") {
+                keyObj.SetImeKey(ime_key, ime_shift_map[key_text])
+            }
             keyObj.SetMode(-1, 0)
         }
     }
@@ -1765,7 +1769,7 @@ ApplyCombinationsFromIni(section, prefix, is_ime) {
                     ResolveKeyFn := (k_str, is_ime) => (
                         (SubStr(Trim(k_str), 1, 1) == "P")
                             ? GetKeyObjByName(SubStr(Trim(k_str), 2))
-                            : GetKeyObjByLogicalName(Trim(k_str), is_ime)
+                        : GetKeyObjByLogicalName(Trim(k_str), is_ime)
                     )
 
                     layer_obj := ResolveKeyFn(keys[1], is_ime)
@@ -2422,7 +2426,7 @@ GetCaretPosition(target_hwnd := 0) {
                 ; (A) TextPattern2 (10024) -> GetCaretRange (10)
                 p_pattern2 := 0
                 if (ComCall(14, p_focused, "Int", 10024, "Ptr", IID_IUIAutomationTextPattern2, "Ptr*", &p_pattern2) ==
-                0 && p_pattern2) {
+                    0 && p_pattern2) {
                     is_active := 0
                     ComCall(10, p_pattern2, "Int*", &is_active, "Ptr*", &p_range)
                     ObjRelease(p_pattern2)
@@ -2432,7 +2436,7 @@ GetCaretPosition(target_hwnd := 0) {
                 if !p_range {
                     p_pattern := 0
                     if (ComCall(14, p_focused, "Int", 10014, "Ptr", IID_IUIAutomationTextPattern, "Ptr*", &p_pattern) ==
-                    0 && p_pattern) {
+                        0 && p_pattern) {
                         p_ranges := 0
                         if (ComCall(5, p_pattern, "Ptr*", &p_ranges) == 0 && p_ranges) {
                             len := 0
