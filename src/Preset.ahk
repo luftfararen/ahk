@@ -181,7 +181,7 @@ ChangeTF_Minato_Layout() {
  * TF配列2を英語入力用、湊配列を日本語入力用として変更する。
  */
 ChangeTF2_1_Minato_Layout() {
-    KeyLayout.Store("TF2_1-Minato[Built-in]", "qwerfylupjasdtgnheiozxcvbkm,./")
+    KeyLayout.Store("TF2_1-Minato[Built-in]", "qwerfylupjasdtghneiozxcvbkm,./")
     ChangeMinatoLayoutImpl()
     KeyLayout.ShowOSD()
 }
@@ -189,28 +189,15 @@ ChangeTF2_1_Minato_Layout() {
 /**
  * TF配列2を英語入力用、湊配列を日本語入力用として変更する。
  */
-ChangeTF2_1a_Minato2_Layout() {
-    KeyLayout.Store("TF2_1a-Minato2[Built-in]", "qwerfylupjasdtgnheiozxcvbkm,./")
+ChangeTF2_1a_Minato_Layout() {
+    KeyLayout.Store("TF2_1a-Minato[Built-in]", "qwerfylupjasdtgnheiozxcvbkm,./")
     ChangeMinatoLayoutImpl()
     global a, j
     ; j.SetImeKey("n", "ann")
     ; a.SetImeKey("a", "(")
-    y.SetImeKey("y")
-    o.SetImeKey("y")
-    u.SetImeKey("o")
-
-    KeyLayout.ShowOSD()
-}
-
-ChangeTF2_2a_Minato3_Layout() {
-    KeyLayout.Store("TF2_1a-Minato2[Built-in]", "qwerfylupjasdtgnheiozxcvbkm,./")
-    ChangeMinatoLayoutImpl()
-    global a, j
-    ; j.SetImeKey("n", "ann")
-    ; a.SetImeKey("a", "(")
-    m.SetImeKey("ai")
-    o.SetImeKey("y")
-    u.SetImeKey("o")
+    ;y.SetImeKey("y")
+    ;o.SetImeKey("y")
+    ;u.SetImeKey("o")
 
     KeyLayout.ShowOSD()
 }
@@ -392,7 +379,7 @@ ChangeLayout(layout_name) {
         case "TF-Minato[Built-in]": ChangeTF_Minato_Layout()
             ;case "TF1-Minato[Built-in]": ChangeTF1_Minato_Layout()
         case "TF2_1-Minato[Built-in]": ChangeTF2_1_Minato_Layout()
-        case "TF2_1a-Minato2[Built-in]": ChangeTF2_1a_Minato2_Layout()
+        case "TF2_1a-Minato[Built-in]": ChangeTF2_1a_Minato_Layout()
         case "STREAM1.5[Built-in]": ChangeSTREAM1_5_Layout()
         case "FMIX13-Minato[Built-in]": ChangeFMIX13_Minato_Layout()
         default:
