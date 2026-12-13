@@ -457,8 +457,48 @@ const App = {
             this.doc.setValue('Settings', 'b_time2', e.target.value);
             this.markModified();
         });
+        document.getElementById('setting-pre-stroke-buf').addEventListener('change', (e) => {
+            this.doc.setValue('Settings', 'PreStrokeBuf', e.target.value);
+            this.markModified();
+        });
         document.getElementById('setting-ime-indicator').addEventListener('change', (e) => {
             this.doc.setValue('Settings', 'ImeIndicatorEnabled', e.target.checked ? "1" : "0");
+            this.markModified();
+        });
+        document.getElementById('setting-ime-indicator-mode').addEventListener('change', (e) => {
+            this.doc.setValue('Settings', 'ImeIndicatorMode', e.target.value);
+            this.markModified();
+        });
+        document.getElementById('setting-color-japanese').addEventListener('change', (e) => {
+            this.doc.setValue('Settings', 'ColorJapanese', e.target.value);
+            this.markModified();
+        });
+        document.getElementById('setting-color-english').addEventListener('change', (e) => {
+            this.doc.setValue('Settings', 'ColorEnglish', e.target.value);
+            this.markModified();
+        });
+        document.getElementById('setting-caret-dot-size').addEventListener('change', (e) => {
+            this.doc.setValue('Settings', 'CaretDotSize', e.target.value);
+            this.markModified();
+        });
+        document.getElementById('setting-caret-offset-x').addEventListener('change', (e) => {
+            this.doc.setValue('Settings', 'CaretOffsetX', e.target.value);
+            this.markModified();
+        });
+        document.getElementById('setting-caret-offset-y').addEventListener('change', (e) => {
+            this.doc.setValue('Settings', 'CaretOffsetY', e.target.value);
+            this.markModified();
+        });
+        document.getElementById('setting-mouse-dot-size').addEventListener('change', (e) => {
+            this.doc.setValue('Settings', 'MouseDotSize', e.target.value);
+            this.markModified();
+        });
+        document.getElementById('setting-mouse-offset-x').addEventListener('change', (e) => {
+            this.doc.setValue('Settings', 'MouseOffsetX', e.target.value);
+            this.markModified();
+        });
+        document.getElementById('setting-mouse-offset-y').addEventListener('change', (e) => {
+            this.doc.setValue('Settings', 'MouseOffsetY', e.target.value);
             this.markModified();
         });
         document.getElementById('setting-log-enabled').addEventListener('change', (e) => {
@@ -1336,7 +1376,17 @@ const App = {
         document.getElementById('setting-layer-hold-th').value = this.doc.getValue('Settings', 'LayerHoldTh', '150');
         document.getElementById('setting-b-time').value = this.doc.getValue('Settings', 'b_time', '50');
         document.getElementById('setting-b-time2').value = this.doc.getValue('Settings', 'b_time2', '50');
+        document.getElementById('setting-pre-stroke-buf').value = this.doc.getValue('Settings', 'PreStrokeBuf', '30');
         document.getElementById('setting-ime-indicator').checked = this.doc.getValue('Settings', 'ImeIndicatorEnabled', '1') === "1";
+        document.getElementById('setting-ime-indicator-mode').value = this.doc.getValue('Settings', 'ImeIndicatorMode', '3');
+        document.getElementById('setting-color-japanese').value = this.doc.getValue('Settings', 'ColorJapanese', 'Red');
+        document.getElementById('setting-color-english').value = this.doc.getValue('Settings', 'ColorEnglish', 'Green');
+        document.getElementById('setting-caret-dot-size').value = this.doc.getValue('Settings', 'CaretDotSize', '12');
+        document.getElementById('setting-caret-offset-x').value = this.doc.getValue('Settings', 'CaretOffsetX', '20');
+        document.getElementById('setting-caret-offset-y').value = this.doc.getValue('Settings', 'CaretOffsetY', '20');
+        document.getElementById('setting-mouse-dot-size').value = this.doc.getValue('Settings', 'MouseDotSize', '10');
+        document.getElementById('setting-mouse-offset-x').value = this.doc.getValue('Settings', 'MouseOffsetX', '20');
+        document.getElementById('setting-mouse-offset-y').value = this.doc.getValue('Settings', 'MouseOffsetY', '20');
         document.getElementById('setting-log-enabled').checked = this.doc.getValue('Settings', 'LogEnabled', '0') === "1";
         document.getElementById('setting-max-log').value = this.doc.getValue('Settings', 'MaxLog', '5000');
 
