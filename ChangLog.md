@@ -3,6 +3,36 @@
 All notable changes to this project will be documented in this file.
 The format is maintained in English with comprehensive technical details.
 
+## [2026-12-19] - Handle Yen Key Shift Mapping to Pipe in RKey
+
+### Overview
+
+- **Category**: Bug Fix / Key Mapping
+- **Affected Files**: `src/TrickBox.ahk`, `src/config_sample.ini`
+- **Summary**: Updated `RKey.SetKey()` and `RKey.SetImeKey()` in `src/TrickBox.ahk` so that when `key` / `ime_key` is `"¥"` and no explicit shift key is provided, the shifted output defaults to `"|"`.
+
+### Technical Changes
+
+- **`src/TrickBox.ahk`**:
+  - `RKey.SetKey(key, shift_key := "")`: Set `this.shift_key_text := "|"` when `shift_key == ""` and `key == "¥"`.
+  - `RKey.SetImeKey(ime_key := "", shift_ime_key := "")`: Set `this.shift_ime_key_text := "|"` when `shift_ime_key == ""` and `ime_key == "¥"`.
+- **`src/config_sample.ini`**:
+  - Updated sample layout configuration.
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate src\TrickBox.ahk` (exit code 0).
+
+### Suggested Commit Message
+
+```text
+fix(key): map shifted yen key (¥) to pipe (|) in RKey.SetKey/SetImeKey
+
+- Set shift_key_text to "|" when key == "¥" and shift_key == "" in RKey.SetKey
+- Set shift_ime_key_text to "|" when ime_key == "¥" and shift_ime_key == "" in RKey.SetImeKey
+- Update config_sample.ini
+```
+
 ## [2026-12-12] - Fix INI Layout Loading, Caret Symbol Escaping, and Layer Defaults
 
 ### Overview

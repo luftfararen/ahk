@@ -623,7 +623,11 @@ class RKey {
      */
     SetKey(key, shift_key := "") {
         this.key_text := BuildSendText(key)
-        this.shift_key_text := shift_key == "" ? BuildSendText(key, "+") : BuildSendText(shift_key)
+        if (shift_key == "" && key == "¥") {
+            this.shift_key_text := "|"
+        } else {
+            this.shift_key_text := shift_key == "" ? BuildSendText(key, "+") : BuildSendText(shift_key)
+        }
     }
 
     /**
@@ -638,8 +642,12 @@ class RKey {
             this.shift_ime_key_text := shift_ime_key = "" ? this.shift_key_text : BuildSendText(shift_ime_key)
         } else {
             this.ime_key_text := BuildSendText(ime_key)
-            this.shift_ime_key_text := shift_ime_key = "" ? BuildSendText(ime_key, "+") : BuildSendText(
-                shift_ime_key)
+            if (shift_ime_key == "" && ime_key == "¥") {
+                this.shift_ime_key_text := "|"
+            } else {
+                this.shift_ime_key_text := shift_ime_key = "" ? BuildSendText(ime_key, "+") : BuildSendText(
+                    shift_ime_key)
+            }
         }
     }
 
