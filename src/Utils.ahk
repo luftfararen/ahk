@@ -665,7 +665,8 @@ ResolveKeyText_Single(str) {
     }
 
     ; すでに {Blind}... や {sc...}、{Enter}、または +1 等の明示コードが渡されている場合は二重変換しない
-    if (SubStr(str, 1, 1) == "{" && SubStr(str, -1) == "}") || InStr(str, "{Blind}", false) || (StrLen(str) > 1 && HasModifierSymbols(str)) {
+    if (SubStr(str, 1, 1) == "{" && SubStr(str, -1) == "}") || InStr(str, "{Blind}", false) || (StrLen(str) > 1 &&
+    HasModifierSymbols(str)) {
         return str
     }
 
@@ -1857,7 +1858,7 @@ ApplyCombinationsFromIni(section, prefix, is_ime) {
                     ResolveKeyFn := (k_str, is_ime) => (
                         (SubStr(Trim(k_str), 1, 1) == "P")
                             ? GetKeyObjByName(SubStr(Trim(k_str), 2))
-                        : GetKeyObjByLogicalName(Trim(k_str), is_ime)
+                            : GetKeyObjByLogicalName(Trim(k_str), is_ime)
                     )
 
                     layer_obj := ResolveKeyFn(keys[1], is_ime)
@@ -2514,7 +2515,7 @@ GetCaretPosition(target_hwnd := 0) {
                 ; (A) TextPattern2 (10024) -> GetCaretRange (10)
                 p_pattern2 := 0
                 if (ComCall(14, p_focused, "Int", 10024, "Ptr", IID_IUIAutomationTextPattern2, "Ptr*", &p_pattern2) ==
-                    0 && p_pattern2) {
+                0 && p_pattern2) {
                     is_active := 0
                     ComCall(10, p_pattern2, "Int*", &is_active, "Ptr*", &p_range)
                     ObjRelease(p_pattern2)
@@ -2524,7 +2525,7 @@ GetCaretPosition(target_hwnd := 0) {
                 if !p_range {
                     p_pattern := 0
                     if (ComCall(14, p_focused, "Int", 10014, "Ptr", IID_IUIAutomationTextPattern, "Ptr*", &p_pattern) ==
-                        0 && p_pattern) {
+                    0 && p_pattern) {
                         p_ranges := 0
                         if (ComCall(5, p_pattern, "Ptr*", &p_ranges) == 0 && p_ranges) {
                             len := 0
@@ -2836,6 +2837,51 @@ class RegistWords {
     static Send(i) {
         Send(RegistWords.words[i])
     }
+}
+
+/**
+ * config.ini の 0〜9 番セクションに対応するレイアウト名（および組み合わせ）の一覧を OSD で表示します。
+ * @param {Integer} [duration=5000] - 表示時間 (ms)
+ * @param {Boolean} [key_close=true] - 全キーが離されるまで表示を維持するかどうか
+ * @param {String} [config_path=""] - INIファイルのパス（省略時はスクリプトと同じフォルダの config.ini）
+ * @returns {String} 生成した一覧テキスト
+ */
+ShowLayoutList(duration := 5000, key_close := true, config_path := "") {
+    if (config_path == "") {
+        config_path := A_ScriptDir . "\config.ini"
+    }
+
+    lines := ["Layout List (0-9)"]
+    current_name := IsSet(KeyLayout) ? KeyLayout.current_layout : ""
+
+    loop 10 {
+        sec := String(A_Index - 1) ; "0" .. "9"
+        layout_name := ReadConfig(sec, "Name", "", config_path)
+
+        if (layout_name == "") {
+            lines.Push(Format("{}: (未設定)", sec))
+            continue
+        }
+
+        ; ver=2 等の組み合わせ（Layout / LayoutIME）があれば補足
+        layout_sec := ReadConfig(sec, "Layout", "", config_path)
+        layout_ime_sec := ReadConfig(sec, "LayoutIME", "", config_path)
+
+        pair_info := ""
+        if (layout_sec != "" || layout_ime_sec != "") {
+            off_label := (layout_sec != "") ? ReadConfig(layout_sec, "Name", layout_sec, config_path) : "-"
+            on_label := (layout_ime_sec != "") ? ReadConfig(layout_ime_sec, "Name", layout_ime_sec, config_path) :
+                off_label
+            pair_info := " [" . off_label . " / " . on_label . "]"
+        }
+
+        mark := (current_name != "" && layout_name == current_name) ? " *" : ""
+        lines.Push(Format("{}: {}{}{}", sec, layout_name, pair_info, mark))
+    }
+
+    text := StrJoin("`n", lines)
+    ShowOSD(text, duration, key_close)
+    return text
 }
 
 InitUtils() {
