@@ -191,7 +191,10 @@ ReadConfigInt(section, key, defaultValue, ConfigPath := "") {
  */
 StripQuotes(val) {
     if (SubStr(val, 1, 1) == '"' && SubStr(val, -1) == '"' && StrLen(val) >= 2) {
-        return SubStr(val, 2, StrLen(val) - 2)
+        inner := SubStr(val, 2, StrLen(val) - 2)
+        inner := StrReplace(inner, '""', '"')
+        inner := StrReplace(inner, '\"', '"')
+        return inner
     }
     return val
 }
@@ -501,6 +504,60 @@ InitMaps() {
     ; 文字 -> 文字列名
     str_from_char_map := FlipMap(char_from_str_map)
     str_from_char_map.Default := ""
+
+    InitCharCodeMaps()
+}
+
+/**
+ * 配列別の「文字 -> スキャンコード内部コード」マップを初期化します。
+ * 将来の US 配列等への切り替え時は g_keyboard_layout と本マップ定義のみで対応できます。
+ */
+InitCharCodeMaps() {
+    global g_keyboard_layout
+    global g_char_to_sc_map
+
+    if !IsSet(g_keyboard_layout) || g_keyboard_layout == "" {
+        g_keyboard_layout := "JIS"
+    }
+
+    g_char_to_sc_map := Map()
+
+    jis_map := Map(
+        "!", "+{sc002}",
+        '"', "+{sc003}",
+        "#", "+{sc004}",
+        "$", "+{sc005}",
+        "%", "+{sc006}",
+        "&", "+{sc007}",
+        "'", "+{sc008}",
+        "(", "+{sc009}",
+        ")", "+{sc00A}",
+        "=", "+{sc00C}",
+        "~", "+{sc00D}",
+        "|", "+{sc07D}",
+        "``", "+{sc01A}",
+        "{", "+{sc01B}",
+        "+", "+{sc027}",
+        "*", "+{sc028}",
+        "}", "+{sc02B}",
+        "<", "+{sc033}",
+        ">", "+{sc034}",
+        "?", "+{sc035}",
+        "_", "+{sc073}",
+        ";", "{sc027}",
+        ":", "{sc028}",
+        ",", "{sc033}",
+        ".", "{sc034}",
+        "/", "{sc035}",
+        "¥", "{sc07D}",
+        "\", "{sc073}",
+        "^", "{sc00D}",
+        "@", "{sc010}",
+        "[", "{sc01A}",
+        "]", "{sc01B}"
+    )
+    jis_map.Default := ""
+    g_char_to_sc_map["JIS"] := jis_map
 }
 
 ; --- 変換基本関数 ---
@@ -603,6 +660,37 @@ ResolveKeyText(str) {
  * @returns {String} 解決されたスキャンコード、または元の文字列
  */
 ResolveKeyText_Single(str) {
+    if (str == "") {
+        return ""
+    }
+
+    ; すでに {Blind}... や {sc...}、{Enter}、または +1 等の明示コードが渡されている場合は二重変換しない
+    if (SubStr(str, 1, 1) == "{" && SubStr(str, -1) == "}") || InStr(str, "{Blind}", false) || (StrLen(str) > 1 && HasModifierSymbols(str)) {
+        return str
+    }
+
+    ; 明示トークンを文字へ正規化
+    static token_map := Map(
+        "dquote", '"',
+        "quotedbl", '"',
+        "quote", '"',
+        "exclam", "!",
+        "bang", "!"
+    )
+    lower_str := StrLower(str)
+    if token_map.Has(lower_str) {
+        str := token_map[lower_str]
+    }
+
+    ; 単一文字の場合は現在の配列用 g_char_to_sc_map を参照
+    global g_keyboard_layout, g_char_to_sc_map
+    if (StrLen(str) == 1 && IsSet(g_char_to_sc_map) && g_char_to_sc_map.Has(g_keyboard_layout)) {
+        mapped := g_char_to_sc_map[g_keyboard_layout][str]
+        if (mapped != "") {
+            return mapped
+        }
+    }
+
     ; 名前（semicolon等）から文字（;等）を取得
     c := CharFromStr(str)
     ; 文字からスキャンコードを取得（スキャンコード化できない文字はそのまま返る想定）

@@ -3,6 +3,73 @@
 All notable changes to this project will be documented in this file.
 The format is maintained in English with comprehensive technical details.
 
+## [2026-12-19] - Normalize INI Symbols to Layout-Aware Scan Codes
+
+### Overview
+
+- **Category**: Feature Enhancement / Bug Fix
+- **Affected Files**: `src/Utils.ahk`, `src/TrickBox.ahk`, `src/Preset.ahk`, `src/config_sample.ini`, `test/test_hold_mode.ahk`, `test/test_layer_mapping.ahk`, `test/test_caret_indicator.ahk`
+- **Summary**: Added layout-aware character-to-scancode normalization (`g_char_to_sc_map`) for symbols such as `!` and `"` loaded from `config.ini`, improved `StripQuotes` escape handling (`""` and `\"`), extended `GetBackspaceUndoCount()` for shifted scancodes (`+{scXXX}` / `+{vkXX}`), and updated test suite includes to `TrickBox.ahk`.
+
+### Technical Changes
+
+- **`src/Utils.ahk`**:
+  - `StripQuotes(val)`: Restores escaped quotes (`""` and `\"`) inside quoted strings to `"`.
+  - `InitCharCodeMaps()`: Initializes layout-indexed `g_char_to_sc_map` (default `"JIS"`) mapping symbols (`!`, `"`, `#`, etc.) to internal scan codes (`+{sc002}`, `+{sc003}`, etc.).
+  - `ResolveKeyText_Single(str)`: Normalizes explicit tokens (`quotedbl`, `dquote`, `quote`, `exclam`, `bang`), resolves single characters via `g_char_to_sc_map`, preserves existing `{...}` / `{Blind}...` / modified forms, and falls back to `CharFromStr` -> `ScFromChar`.
+- **`src/TrickBox.ahk`**:
+  - `GetBackspaceUndoCount(text)`: Added regex support to count `+{scXXX}` and `+{vkXX}` as 1 character.
+- **`test/test_hold_mode.ahk`, `test/test_layer_mapping.ahk`, `test/test_caret_indicator.ahk`**:
+  - Updated `#Include` from `..\src\TrickBoxExp.ahk` to `..\src\TrickBox.ahk`.
+  - Added symbol normalization, quote unescaping, and shifted scancode undo assertions to `test/test_hold_mode.ahk`.
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate` across `src/Utils.ahk`, `src/TrickBox.ahk`, `test/test_hold_mode.ahk`, `test/test_layer_mapping.ahk`, and `test/test_caret_indicator.ahk` (exit code 0).
+- Executed `test/test_hold_mode.ahk` (153 passed, 0 failed).
+
+### Suggested Commit Message
+
+```text
+feat(ini): normalize INI symbols to layout-aware scan codes
+
+- Unescape "" and \" inside quoted strings in StripQuotes()
+- Add layout-aware g_char_to_sc_map (JIS default) in InitCharCodeMaps()
+- Normalize symbol tokens and single chars in ResolveKeyText_Single()
+- Support +{scXXX} and +{vkXX} in GetBackspaceUndoCount()
+- Update test #Include targets to TrickBox.ahk and add unit tests
+```
+
+## [2026-12-19] - Handle Yen Key Shift Mapping to Pipe in RKey
+
+### Overview
+
+- **Category**: Bug Fix / Key Mapping
+- **Affected Files**: `src/TrickBox.ahk`, `src/config_sample.ini`
+- **Summary**: Updated `RKey.SetKey()` and `RKey.SetImeKey()` in `src/TrickBox.ahk` so that when `key` / `ime_key` is `"¥"` and no explicit shift key is provided, the shifted output defaults to `"|"`.
+
+### Technical Changes
+
+- **`src/TrickBox.ahk`**:
+  - `RKey.SetKey(key, shift_key := "")`: Set `this.shift_key_text := "|"` when `shift_key == ""` and `key == "¥"`.
+  - `RKey.SetImeKey(ime_key := "", shift_ime_key := "")`: Set `this.shift_ime_key_text := "|"` when `shift_ime_key == ""` and `ime_key == "¥"`.
+- **`src/config_sample.ini`**:
+  - Updated sample layout configuration.
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate src\TrickBox.ahk` (exit code 0).
+
+### Suggested Commit Message
+
+```text
+fix(key): map shifted yen key (¥) to pipe (|) in RKey.SetKey/SetImeKey
+
+- Set shift_key_text to "|" when key == "¥" and shift_key == "" in RKey.SetKey
+- Set shift_ime_key_text to "|" when ime_key == "¥" and shift_ime_key == "" in RKey.SetImeKey
+- Update config_sample.ini
+```
+
 ## [2026-12-12] - Fix INI Layout Loading, Caret Symbol Escaping, and Layer Defaults
 
 ### Overview
