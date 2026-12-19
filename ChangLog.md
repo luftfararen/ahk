@@ -3,6 +3,37 @@
 All notable changes to this project will be documented in this file.
 The format is maintained in English with comprehensive technical details.
 
+## [2026-12-20] - Add ShowLayoutList OSD Helper and Update Sample Config
+
+### Overview
+
+- **Category**: Feature Enhancement / Configuration
+- **Affected Files**: `src/Utils.ahk`, `src/Handler.ahk`, `src/config_sample.ini`
+- **Summary**: Added `ShowLayoutList()` in `src/Utils.ahk` to display an OSD list of INI layout slots `0`–`9` (including active layout marker and `Layout` / `LayoutIME` pair info), bound it to `#0` under `L_NAVI_CTRL` in `src/Handler.ahk`, and updated `src/config_sample.ini`.
+
+### Technical Changes
+
+- **`src/Utils.ahk`**:
+  - Added `ShowLayoutList(duration := 5000, key_close := true, config_path := "")` to enumerate `config.ini` sections `0`–`9` and show them via `ShowOSD()`.
+- **`src/Handler.ahk`**:
+  - Bound `#0:: ShowLayoutList()` under `#HotIf Layers.State(L_NAVI_CTRL)`.
+- **`src/config_sample.ini`**:
+  - Updated sample layout definitions and bindings.
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate src\TrickBox.ahk src\Utils.ahk src\Handler.ahk` (exit code 0).
+
+### Suggested Commit Message
+
+```text
+feat(ui): add ShowLayoutList OSD helper and update config_sample.ini
+
+- Add ShowLayoutList() in Utils.ahk to display INI layout slots 0-9
+- Bind #0:: ShowLayoutList() under L_NAVI_CTRL in Handler.ahk
+- Update sample configurations in config_sample.ini
+```
+
 ## [2026-12-19] - Normalize INI Symbols to Layout-Aware Scan Codes
 
 ### Overview

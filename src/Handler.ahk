@@ -45,6 +45,7 @@ sc079:: ToggleImeState() ; Convert
 #q:: ChangeQwertyLayout()
 #o:: ChangeOonishiLayout()
 #c:: ChangeColemakLayout()
+#0:: ShowLayoutList()
 ^#1:: LoadLayoutFromIni(1)
 ^#2:: LoadLayoutFromIni(2)
 ^#3:: LoadLayoutFromIni(3)
