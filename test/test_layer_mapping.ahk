@@ -2,7 +2,7 @@
 #SingleInstance Force
 
 #Include "test_framework.ahk"
-#Include "..\src\TrickBoxExp.ahk"
+#Include "..\src\TrickBox.ahk"
 
 ; ----------------------------------------------------------------------------
 ; Test Group 9: layer_id と mod_key_id の管理構造および判定テスト

@@ -485,8 +485,10 @@ GetBackspaceUndoCount(text) {
     if RegExMatch(clean, "i)^\{(sc[0-9a-fA-F]+|vk[0-9a-fA-F]+|Space)(\s+[0-9]+)?\}$")
         return 1
 
-    ; Shift 修飾のみの単一文字 (+a, +1 等)
+    ; Shift 修飾のみの単一文字 (+a, +1 等) および Shift 修飾付き単一スキャンコード/仮想キー (+{scXXX}, +{vkXX})
     if RegExMatch(clean, "^\+([a-zA-Z0-9]|[^\w\s])$")
+        return 1
+    if RegExMatch(clean, "i)^\+\{(sc[0-9a-fA-F]+|vk[0-9a-fA-F]+)\}$")
         return 1
 
     ; 中括弧を含まない通常の文字列は文字数
@@ -623,7 +625,11 @@ class RKey {
      */
     SetKey(key, shift_key := "") {
         this.key_text := BuildSendText(key)
-        this.shift_key_text := shift_key == "" ? BuildSendText(key, "+") : BuildSendText(shift_key)
+        if (shift_key == "" && key == "¥") {
+            this.shift_key_text := "|"
+        } else {
+            this.shift_key_text := shift_key == "" ? BuildSendText(key, "+") : BuildSendText(shift_key)
+        }
     }
 
     /**
@@ -638,8 +644,12 @@ class RKey {
             this.shift_ime_key_text := shift_ime_key = "" ? this.shift_key_text : BuildSendText(shift_ime_key)
         } else {
             this.ime_key_text := BuildSendText(ime_key)
-            this.shift_ime_key_text := shift_ime_key = "" ? BuildSendText(ime_key, "+") : BuildSendText(
-                shift_ime_key)
+            if (shift_ime_key == "" && ime_key == "¥") {
+                this.shift_ime_key_text := "|"
+            } else {
+                this.shift_ime_key_text := shift_ime_key = "" ? BuildSendText(ime_key, "+") : BuildSendText(
+                    shift_ime_key)
+            }
         }
     }
 
