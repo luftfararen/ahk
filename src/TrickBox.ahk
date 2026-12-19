@@ -485,8 +485,10 @@ GetBackspaceUndoCount(text) {
     if RegExMatch(clean, "i)^\{(sc[0-9a-fA-F]+|vk[0-9a-fA-F]+|Space)(\s+[0-9]+)?\}$")
         return 1
 
-    ; Shift 修飾のみの単一文字 (+a, +1 等)
+    ; Shift 修飾のみの単一文字 (+a, +1 等) および Shift 修飾付き単一スキャンコード/仮想キー (+{scXXX}, +{vkXX})
     if RegExMatch(clean, "^\+([a-zA-Z0-9]|[^\w\s])$")
+        return 1
+    if RegExMatch(clean, "i)^\+\{(sc[0-9a-fA-F]+|vk[0-9a-fA-F]+)\}$")
         return 1
 
     ; 中括弧を含まない通常の文字列は文字数

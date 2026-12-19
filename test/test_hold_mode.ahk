@@ -2,7 +2,7 @@
 #SingleInstance Force
 
 #Include "test_framework.ahk"
-#Include "..\src\TrickBoxExp.ahk"
+#Include "..\src\TrickBox.ahk"
 
 ; ----------------------------------------------------------------------------
 ; Test Group 1: Layers._Add() の設定更新漏れ修正テスト
@@ -617,6 +617,23 @@ Test_ImeState_And_Backspace_Safety() {
     ; 空文字・{none}
     Assert(GetBackspaceUndoCount("") == 0, "GetBackspaceUndoCount: empty string -> 0")
     Assert(GetBackspaceUndoCount("{none}") == 0, "GetBackspaceUndoCount: {none} -> 0")
+    Assert(GetBackspaceUndoCount("+{sc002}") == 1, "GetBackspaceUndoCount: +{sc002} -> 1")
+    Assert(GetBackspaceUndoCount("+{sc003}") == 1, "GetBackspaceUndoCount: +{sc003} -> 1")
+    Assert(GetBackspaceUndoCount("+{vk41}") == 1, "GetBackspaceUndoCount: +{vk41} -> 1")
+
+    ; --- Symbol Normalization & INI Escaping Tests ---
+    Assert(StripQuotes('""""') == '"', 'StripQuotes("""""") -> "\""')
+    Assert(StripQuotes('"\""') == '"', 'StripQuotes("\"\\\"\"") -> "\""')
+    Assert(ResolveKeyText("!") == "+{sc002}", "ResolveKeyText('!') -> '+{sc002}'")
+    Assert(ResolveKeyText('""""') == "+{sc003}", 'ResolveKeyText("""""") -> "+{sc003}"')
+    Assert(ResolveKeyText('"\""') == "+{sc003}", 'ResolveKeyText("\"\\\"\"") -> "+{sc003}"')
+    Assert(ResolveKeyText("quotedbl") == "+{sc003}", "ResolveKeyText('quotedbl') -> '+{sc003}'")
+    Assert(ResolveKeyText("semicolon") == "{sc027}", "ResolveKeyText('semicolon') -> '{sc027}'")
+    Assert(ResolveKeyText("{Enter}") == "{Enter}", "ResolveKeyText('{Enter}') -> '{Enter}'")
+    Assert(ResolveKeyText("{Blind}^c") == "{Blind}^c", "ResolveKeyText('{Blind}^c') -> '{Blind}^c'")
+    Assert(ResolveKeyText("a|b") == "a|b", "ResolveKeyText('a|b') -> 'a|b'")
+    Assert(BuildSendText("+{sc002}") == "+{sc002}", "BuildSendText('+{sc002}') preserves '+{sc002}'")
+    Assert(BuildSendText("+{sc003}") == "+{sc003}", "BuildSendText('+{sc003}') preserves '+{sc003}'")
 
     ; 3. SendKeyWithShift() および _EvaluateChord() の ime_state パラメータ受け渡し
     test_key := LKey("q")
