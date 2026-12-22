@@ -1896,8 +1896,8 @@ ApplyLayoutFromIni2(section) {
     layout_ime_sec := ReadConfig(section, "LayoutIME", layout_sec)
 
     ; LKey のモード指定を取得
-    hold_mode := ReadConfig(layout_sec, "Mode", "1")
-    hold_mode_ime := (layout_ime_sec != "") ? ReadConfig(layout_ime_sec, "Mode", "0") : hold_mode
+    hold_mode := ReadConfigInt(layout_sec, "Mode", 1)
+    hold_mode_ime := (layout_ime_sec != "") ? ReadConfigInt(layout_ime_sec, "Mode", 0) : hold_mode
     global LAYOUT_KEYS
     SetLKeyMode(LAYOUT_KEYS, hold_mode, hold_mode_ime)
 
@@ -2400,6 +2400,8 @@ copyLayer(layout_keys, src, dst) {
  * @param {Integer} [ime_mode=-1] - 設定するIME ON時の動作モード（省略時は通常モードと同値）
  */
 SetLKeyMode(layout_keys, mode, ime_mode := -1) {
+    mode := IsInteger(mode) ? Integer(mode) : -1
+    ime_mode := IsInteger(ime_mode) ? Integer(ime_mode) : -1
     for i, keyObj in layout_keys {
         keyObj.SetMode(mode, ime_mode)
     }
