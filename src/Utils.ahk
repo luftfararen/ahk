@@ -1605,6 +1605,7 @@ class KeyLayout {
      * @param {Boolean} [ime=false] - IME ON 時にも同時に適用するかどうか
      */
     static Store(name, layout, num_layout := "1234567890-^¥", shift_layout := "", shift_num := "", ime := false) {
+        KeyLayout.InitLayout()
 
         ResetCombinations()
         this.current_layout := name
@@ -1630,6 +1631,19 @@ class KeyLayout {
         SetLKeyMode(LAYOUT_KEYS, 1, 0)
     }
 
+    static InitLayout() {
+        KeyLayout._StoreFullImpl("1234567890-^¥qwertyuiop@[asdfghjkl;:]zxcvbnm,./\")
+    }
+
+    static _StoreFullImpl(layout := "1234567890-^¥qwertyuiop@[asdfghjkl;:]zxcvbnm,./\", shift_layout := "") {
+        l := LayoutString(layout), ls := LayoutString(shift_layout)
+        global LAYOUT_KEYS
+        for i, keyObj in LAYOUT_KEYS {
+            keyObj.SetKey(l.GetElement(i), ls.GetElement(i))
+            keyObj.SetMode(1, 0)
+        }
+    }
+
     /**
      * すべてのキー配列オブジェクトに対し、指定されたキーレイアウト定義から基本キー（IME OFF時）のマッピングを設定・保存します。
      * @param {String} name - レイアウト識別名
@@ -1646,12 +1660,7 @@ class KeyLayout {
             }
         }
 
-        l := LayoutString(layout), ls := LayoutString(shift_layout)
-        global LAYOUT_KEYS
-        for i, keyObj in LAYOUT_KEYS {
-            keyObj.SetKey(l.GetElement(i), ls.GetElement(i))
-            keyObj.SetMode(1, 0)
-        }
+        KeyLayout._StoreFullImpl(layout, shift_layout)
         SetLKeyMode(LAYOUT_KEYS, 1, 0)
     }
     /**
@@ -1819,13 +1828,16 @@ ApplyCombinationsFromIni(section, prefix, is_ime) {
                         mode_val := 7 ; 不正なモード番号は安全なデフォルト Mode 7 にフォールバック
                     }
                     if (mode_parts.Length >= 3) {
-                        hold_th := (IsInteger(mode_parts[2]) && Integer(mode_parts[2]) > 0) ? Integer(mode_parts[2]) :
+                        hold_th := (IsInteger(mode_parts[2]) && Integer(mode_parts[2]) > 0) ? Integer(mode_parts[2]
+                        ) :
                             Layers.hold_th
-                        b_time := (IsInteger(mode_parts[3]) && Integer(mode_parts[3]) >= 0) ? Integer(mode_parts[3]) :
+                        b_time := (IsInteger(mode_parts[3]) && Integer(mode_parts[3]) >= 0) ? Integer(mode_parts[3]
+                        ) :
                             ((mode_val = 8) ? Layers.b_time2 : Layers.b_time)
                         mode := HoldMode(mode_val, hold_th, b_time)
                     } else if (mode_parts.Length == 2) {
-                        hold_th := (IsInteger(mode_parts[2]) && Integer(mode_parts[2]) > 0) ? Integer(mode_parts[2]) :
+                        hold_th := (IsInteger(mode_parts[2]) && Integer(mode_parts[2]) > 0) ? Integer(mode_parts[2]
+                        ) :
                             Layers.hold_th
                         b_time := (mode_val = 8) ? Layers.b_time2 : Layers.b_time
                         mode := HoldMode(mode_val, hold_th, b_time)
@@ -2500,7 +2512,8 @@ GetCaretPosition(target_hwnd := 0) {
                 IID_IUIAutomationTextPattern)
 
             p_raw := 0
-            if DllCall("ole32\CoCreateInstance", "Ptr", clsid_uia, "Ptr", 0, "UInt", 1, "Ptr", iid_uia, "Ptr*", &p_raw,
+            if DllCall("ole32\CoCreateInstance", "Ptr", clsid_uia, "Ptr", 0, "UInt", 1, "Ptr", iid_uia, "Ptr*", &
+                p_raw,
                 "Int") == 0 {
                 p_uia := p_raw
             }
@@ -2526,7 +2539,8 @@ GetCaretPosition(target_hwnd := 0) {
                 ; (B) TextPattern (10014) -> GetSelection (5)
                 if !p_range {
                     p_pattern := 0
-                    if (ComCall(14, p_focused, "Int", 10014, "Ptr", IID_IUIAutomationTextPattern, "Ptr*", &p_pattern) ==
+                    if (ComCall(14, p_focused, "Int", 10014, "Ptr", IID_IUIAutomationTextPattern, "Ptr*", &
+                        p_pattern) ==
                     0 && p_pattern) {
                         p_ranges := 0
                         if (ComCall(5, p_pattern, "Ptr*", &p_ranges) == 0 && p_ranges) {
@@ -2735,7 +2749,8 @@ class IMEIndicator {
                     } else {
                         this.mouse_gui.BackColor := this.color_japanese ; 日本語 (IME ON / 強制ON) -> Red
                     }
-                    this.mouse_gui.Show("x" (mx + offset_x) " y" (my + offset_y) " w" this.mouse_dot_size " h" this.mouse_dot_size " NoActivate"
+                    this.mouse_gui.Show("x" (mx + offset_x) " y" (my + offset_y) " w" this.mouse_dot_size " h" this
+                    .mouse_dot_size " NoActivate"
                     )
                 }
             } else {
@@ -2757,7 +2772,8 @@ class IMEIndicator {
 
     static Update(ime_state_value := "") {
         if (ime_state_value == "") {
-            ime_state_value := (IsSet(ImeState) && HasMethod(ImeState, "GetStatus")) ? ImeState.GetStatus() : (ImeState
+            ime_state_value := (IsSet(ImeState) && HasMethod(ImeState, "GetStatus")) ? ImeState.GetStatus() : (
+                ImeState
                 .IsOn() ? (ImeState.force_ime_on ? 2 : 1) : 3)
         }
         IMEIndicator.UpdateCaret(ime_state_value)

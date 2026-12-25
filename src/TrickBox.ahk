@@ -627,6 +627,8 @@ class RKey {
         this.key_text := BuildSendText(key)
         if (shift_key == "" && key == "¥") {
             this.shift_key_text := "|"
+        } else if (shift_key == "" && key == "\") {
+            this.shift_key_text := "_"
         } else {
             this.shift_key_text := shift_key == "" ? BuildSendText(key, "+") : BuildSendText(shift_key)
         }
@@ -646,6 +648,8 @@ class RKey {
             this.ime_key_text := BuildSendText(ime_key)
             if (shift_ime_key == "" && ime_key == "¥") {
                 this.shift_ime_key_text := "|"
+            } else if (shift_ime_key == "" && ime_key == "\") {
+                this.shift_ime_key_text := "_"
             } else {
                 this.shift_ime_key_text := shift_ime_key = "" ? BuildSendText(ime_key, "+") : BuildSendText(
                     shift_ime_key)

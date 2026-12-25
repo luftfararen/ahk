@@ -3,6 +3,36 @@
 All notable changes to this project will be documented in this file.
 The format is maintained in English with comprehensive technical details.
 
+## [2026-12-25] - Map Shifted Backslash Key to Underscore in RKey
+
+### Overview
+
+- **Category**: Bug Fix / Key Mapping
+- **Affected Files**: `src/TrickBox.ahk`, `src/Utils.ahk`, `misc/config.ini`
+- **Summary**: Updated `RKey.SetKey()` and `RKey.SetImeKey()` in `src/TrickBox.ahk` so that when `key` / `ime_key` is `"\"` and no explicit shift key is provided, the shifted output defaults to `"_"`.
+
+### Technical Changes
+
+- **`src/TrickBox.ahk`**:
+  - `RKey.SetKey(key, shift_key := "")`: Set `this.shift_key_text := "_"` when `shift_key == ""` and `key == "\"`.
+  - `RKey.SetImeKey(ime_key := "", shift_ime_key := "")`: Set `this.shift_ime_key_text := "_"` when `shift_ime_key == ""` and `ime_key == "\"`.
+- **`src/Utils.ahk`, `misc/config.ini`**:
+  - Included accompanying updates in working tree.
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate src\TrickBox.ahk src\Utils.ahk` (exit code 0).
+
+### Suggested Commit Message
+
+```text
+fix(key): map shifted backslash (\) to underscore (_) in RKey.SetKey/SetImeKey
+
+- Set shift_key_text to '_' when key == '\' and shift_key == '' in RKey.SetKey
+- Set shift_ime_key_text to '_' when ime_key == '\' and shift_ime_key == '' in RKey.SetImeKey
+- Include updates in Utils.ahk and misc/config.ini
+```
+
 ## [2026-12-20] - Add ShowLayoutList OSD Helper and Update Sample Config
 
 ### Overview
