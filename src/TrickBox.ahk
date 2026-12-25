@@ -2189,17 +2189,6 @@ ReadEachLayoutFromIni(layout_map, section, prefix := "", ini_path := "") {
     for i, c in LAYOUT_SPECIAL_NAMES {
         ini_map_loader.Set(c)
     }
-
-    ; m_から始まるキー名の読み込み
-    try {
-        config_path := A_ScriptDir . "\config.ini"
-        section_text := GetIniSection(config_path, section)
-    } catch {
-        section_text := ""
-    }
-
-    ; レイアウトの定義は、m_プレフィクスのキーで設定
-    ReadLayerKey(layout_map, section_text, "m_", ini_path)
 }
 
 /**

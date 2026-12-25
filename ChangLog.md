@@ -3,6 +3,43 @@
 All notable changes to this project will be documented in this file.
 The format is maintained in English with comprehensive technical details.
 
+## [2026-12-25] - Fix INI Combination Loading, Key Resolution, and Mixed Brace Action Parsing
+
+### Overview
+
+- **Category**: Bug Fix / Refactoring
+- **Affected Files**: `src/Utils.ahk`, `src/TrickBox.ahk`, `test/test_hold_mode.ahk`, `misc/config.ini`
+- **Summary**: Fixed `ver=2` INI combination (`m_`) loading so actions containing mixed control keys and text (e.g. `{BS}ta`) are preserved, prevented `ReadEachLayoutFromIni` from misreading `m_` combinations into `layout_map`, ensured `SetLKeyMode()` runs after `KeyLayout.StoreFromMap()`, and improved `GetKeyObjByLogicalName()` and inline comment stripping in `ApplyCombinationsFromIni()`.
+
+### Technical Changes
+
+- **`src/Utils.ahk`**:
+  - `ResolveKeyText_Single()` & `BuildSendText()`: Added `RegExMatch(..., "\{[^{}]+\}")` guard to preserve mixed brace/text actions like `{BS}ta`.
+  - `GetKeyObjByLogicalName()`: Added case-insensitive `EntryName` / `DispStr` matching with empty/`{none}` skip and `try` protection.
+  - `ApplyLayoutFromIni2()`: Moved `SetLKeyMode()` after `KeyLayout.StoreFromMap()` so INI `Mode=` settings and subsequent `ApplyCombinationsFromIni()` registrations are not overwritten.
+  - `ApplyCombinationsFromIni()`: Stripped trailing inline comments (`[\t ]+;.*$`) from values and added `OutputDebug` logging for combination registration/resolution.
+- **`src/TrickBox.ahk`**:
+  - `ReadEachLayoutFromIni()`: Removed `ReadLayerKey(..., "m_", ...)` call so `m_` combination definitions are handled exclusively by `ApplyCombinationsFromIni()`.
+- **`test/test_hold_mode.ahk`**:
+  - Added unit tests for `{BS}ta` preservation and `RegistIMECombination` overriding `Mode=0`.
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate src\Utils.ahk src\TrickBox.ahk` (exit code 0).
+- Executed `test/test_hold_mode.ahk` (all assertions passed, exit code 0).
+
+### Suggested Commit Message
+
+```text
+fix(ini): fix INI combination loading, key resolution, and {BS}ta parsing
+
+- Preserve mixed brace/text actions like {BS}ta in ResolveKeyText_Single/BuildSendText
+- Remove m_ prefix reading from ReadEachLayoutFromIni in TrickBox.ahk
+- Move SetLKeyMode() after KeyLayout.StoreFromMap() in ApplyLayoutFromIni2()
+- Strip inline comments and add OutputDebug logging in ApplyCombinationsFromIni()
+- Harden GetKeyObjByLogicalName() and add regression tests in test_hold_mode.ahk
+```
+
 ## [2026-12-25] - Map Shifted Backslash Key to Underscore in RKey
 
 ### Overview

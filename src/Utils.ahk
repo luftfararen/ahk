@@ -664,9 +664,8 @@ ResolveKeyText_Single(str) {
         return ""
     }
 
-    ; すでに {Blind}... や {sc...}、{Enter}、または +1 等の明示コードが渡されている場合は二重変換しない
-    if (SubStr(str, 1, 1) == "{" && SubStr(str, -1) == "}") || InStr(str, "{Blind}", false) || (StrLen(str) > 1 &&
-    HasModifierSymbols(str)) {
+    ; すでに {Blind}... や {sc...}、{Enter}、{BS}ta のような {...} を含む文字列、または +1 等の明示コードが渡されている場合は二重変換しない
+    if RegExMatch(str, "\{[^{}]+\}") || InStr(str, "{Blind}", false) || (StrLen(str) > 1 && HasModifierSymbols(str)) {
         return str
     }
 
@@ -727,12 +726,24 @@ GetKeyObjByName(name) {
  * @returns {Object|Boolean} 見つかったキーオブジェクト
  */
 GetKeyObjByLogicalName(name, is_ime := false) {
+    name := Trim(name)
+    if (name == "") {
+        return false
+    }
     global LAYOUT_KEYS
-    norm_name := EntryName(name)
+    norm_name := StrLower(EntryName(name))
+    disp_name := StrLower(DispStr(name))
     for keyObj in LAYOUT_KEYS {
         current_text := is_ime ? keyObj.ime_key_text : keyObj.key_text
-        if (EntryName(current_text) == norm_name) {
-            return keyObj
+        if (current_text == "" || current_text == "{none}") {
+            continue
+        }
+        try {
+            if (StrLower(EntryName(current_text)) == norm_name || StrLower(DispStr(current_text)) == disp_name) {
+                return keyObj
+            }
+        } catch {
+            continue
         }
     }
     return GetKeyObjByName(name)
@@ -797,8 +808,8 @@ BuildSendText(text, prefix := "") {
     if text == "{none}"
         return "{none}"
 
-    ; {Blind} や 意図的な修飾記号付きマクロ（2文字以上）の場合はそのまま返す
-    if InStr(text, "{Blind}", false) || (StrLen(text) > 1 && HasModifierSymbols(text))
+    ; {Blind} や 意図的な修飾記号付きマクロ（2文字以上）、または {BS}ta のような複合 {...} 文字列の場合はそのまま返す
+    if InStr(text, "{Blind}", false) || (StrLen(text) > 1 && HasModifierSymbols(text)) || (!IsSingleBraceText(text) && RegExMatch(text, "\{[^{}]+\}"))
         return text
 
     ; 1文字の素の記号のみを安全にエスケープ（ただし単一波括弧の場合はスキップ）
@@ -1806,6 +1817,7 @@ ApplyCombinationsFromIni(section, prefix, is_ime) {
             if SubStr(key_name, 1, prefix_len) == prefix {
                 key_pair := SubStr(key_name, prefix_len + 1) ; 例: "f+d"
                 val := Trim(SubStr(line, pos + 1))
+                val := Trim(RegExReplace(val, "[\t ]+;.*$")) ; 行末のインラインコメントを除去
                 if val == ""
                     continue
 
@@ -1881,6 +1893,9 @@ ApplyCombinationsFromIni(section, prefix, is_ime) {
                             RegistIMECombination(mode, layer_obj, target_obj, action1, action2, action3)
                         else
                             RegistCombination(mode, layer_obj, target_obj, action1, action2, action3)
+                        OutputDebug(Format("[ApplyCombinationsFromIni] Registered {}: {} -> {} (ime={}, mode={}, act1={}, act2={})", section, keys[1], keys[2], is_ime, IsObject(mode) ? mode.mode : mode, action1, action2))
+                    } else {
+                        OutputDebug(Format("[ApplyCombinationsFromIni] Failed to resolve keys in {}: {} -> {} (ime={})", section, keys[1], keys[2], is_ime))
                     }
                 }
             }
@@ -1910,8 +1925,6 @@ ApplyLayoutFromIni2(section) {
     ; LKey のモード指定を取得
     hold_mode := ReadConfigInt(layout_sec, "Mode", 1)
     hold_mode_ime := (layout_ime_sec != "") ? ReadConfigInt(layout_ime_sec, "Mode", 0) : hold_mode
-    global LAYOUT_KEYS
-    SetLKeyMode(LAYOUT_KEYS, hold_mode, hold_mode_ime)
 
     ; 1. IME-off レイアウトの読み込み
     layout := ReadLayoutTextFromIni(layout_sec, "L")
@@ -1955,6 +1968,10 @@ ApplyLayoutFromIni2(section) {
 
     ; 基本レイアウトの設定
     KeyLayout.StoreFromMap(name, layout_map, shift_map, ime_map, ime_shift_map)
+
+    ; LKey のモード指定を適用 (StoreFromMap によるデフォルトリセット後に適用)
+    global LAYOUT_KEYS
+    SetLKeyMode(LAYOUT_KEYS, hold_mode, hold_mode_ime)
 
     ; --- 追加: Mode 4 コンビネーションの動的読み込み ---
     ApplyCombinationsFromIni(layout_sec, "m_", false)  ; IME OFF 用
