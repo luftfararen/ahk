@@ -2315,12 +2315,33 @@ ApplyDynamicLayerSection(layer_id, section, ini_path := "") {
     }
 
     if section_text != "" {
-        ; グリッドレイアウト定義 (L00, L01...) がある場合は ApplyLayerLayoutFromIni を呼ぶ
+        ; 0. BaseLayer 指定があれば継承元レイヤーをコピー (例: BaseLayer=SYMBOL_NUM)
+        for line in StrSplit(section_text, "`n", "`r") {
+            line := Trim(line)
+            if (line == "" || SubStr(line, 1, 1) == ";")
+                continue
+            pos := InStr(line, "=")
+            if pos > 0 {
+                k := StrLower(Trim(SubStr(line, 1, pos - 1)))
+                if (k == "baselayer") {
+                    base_val := Trim(RegExReplace(SubStr(line, pos + 1), "[\t ]+;.*$"))
+                    base_id := ResolveLayerId(base_val, false)
+                    if (base_id > 0) {
+                        global LAYOUT_KEYS
+                        copyLayer(LAYOUT_KEYS, base_id, layer_id)
+                    } else {
+                        OutputDebug(Format("[ApplyDynamicLayerSection] Unknown BaseLayer '{}' in section '{}'", base_val, section))
+                    }
+                }
+            }
+        }
+
+        ; 1. グリッドレイアウト定義 (L00, L01...) がある場合は ApplyLayerLayoutFromIni を呼ぶ
         if InStr(section_text, "L00") || InStr(section_text, "L01") {
             ApplyLayerLayoutFromIni(layer_id, section)
         }
 
-        ; 個別のキー定義（one=..., a=..., m_...=... 等）を適用
+        ; 2. 個別のキー定義（one=..., k1=..., a=... 等）を適用（グリッド定義を上書き）
         for line in StrSplit(section_text, "`n", "`r") {
             line := Trim(line)
             if (line == "" || SubStr(line, 1, 1) == ";")
@@ -2328,26 +2349,36 @@ ApplyDynamicLayerSection(layer_id, section, ini_path := "") {
             pos := InStr(line, "=")
             if pos > 0 {
                 key_name := Trim(SubStr(line, 1, pos - 1))
-                if (StrLower(key_name) == "modkeyid")
+                lower_key := StrLower(key_name)
+                if (lower_key == "modkeyid" || lower_key == "baselayer" || RegExMatch(key_name, "^L0[0-3]$"))
                     continue
-                val := Trim(SubStr(line, pos + 1))
 
-                ; インラインコメントの除去
-                c_pos := InStr(val, Chr(32) . Chr(59))
-                if c_pos == 0 {
-                    c_pos := InStr(val, "`t;")
-                }
-                if c_pos > 0 {
-                    val := SubStr(val, 1, c_pos - 1)
-                }
-                val := Trim(val)
+                val := Trim(SubStr(line, pos + 1))
+                val := Trim(RegExReplace(val, "[\t ]+;.*$"))
+                if (val == "")
+                    continue
 
                 val := ResolveKeyText(val)
-                if val != "" {
-                    key_entry := EntryName(key_name)
-                    key_obj := GetKeyObjByName(key_entry)
+                if (val != "") {
+                    key_obj := false
+                    try {
+                        key_entry := EntryName(key_name)
+                        key_obj := GetKeyObjByName(key_entry)
+                        if (!key_obj) {
+                            ; k1..k0 等の直接名や未正規化名へのフォールバック
+                            if RegExMatch(lower_key, "^k([0-9])$", &km) {
+                                key_obj := GetKeyObjByName(EntryName(km[1]))
+                            } else {
+                                key_obj := GetKeyObjByName(lower_key)
+                            }
+                        }
+                    } catch {
+                        key_obj := false
+                    }
                     if key_obj {
                         key_obj.SetLayerKey(-1, layer_id, val)
+                    } else {
+                        OutputDebug(Format("[ApplyDynamicLayerSection] Failed to resolve key '{}' in section '{}'", key_name, section))
                     }
                 }
             }

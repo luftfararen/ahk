@@ -225,7 +225,12 @@ SetLayerKeys(layout, mode, layer_id, keys) {
 /**
  * 各レイヤー（ナビゲーション、記号、テンキー、選択、Shiftなど）に対する、物理キーから送信キーへの具体的なマッピングを初期設定します。
  */
-InitModLayer() {
+InitModLayer(force := false) {
+    global g_mod_layer_initialized
+    if (!force && IsSet(g_mod_layer_initialized) && g_mod_layer_initialized) {
+        return
+    }
+    g_mod_layer_initialized := true
     start_qpc := HighPrecisionTimer()
 
     global LAYOUT_30_KEYS
@@ -303,12 +308,16 @@ InitModLayer() {
     SetLayerKeys(LAYOUT_30_KEYS, mode, L_SYMBOL_NUM, [
         "?", "{Blind}/", B_NMUL, B_NADD, ":=", C_YEN, C_N7, C_N8, C_N9, "+^p",
         "(", ")", "_", "{Blind}-", "=", "=", C_N0, C_N1, C_N2, C_N3,
-        "+[", "+]", "[", "]", C_BACKSLASH, "+3", C_N4, C_N5, C_N6, ""])
+        "[", "]", "+[", "+]", C_BACKSLASH, "+3", C_N4, C_N5, C_N6, ""])
 
     space.SetLayerKey(mode, L_SYMBOL_NUM, B_BS)
 
     global LAYOUT_KEYS
     copyLayer(LAYOUT_KEYS, L_SYMBOL_NUM, L_SYMBOL1)
+    SetLayerKeys(LAYOUT_30_KEYS, mode, L_SYMBOL1, [
+        "?", "{Blind}/", B_NMUL, B_NADD, ":=", C_YEN, "", "", "", "+^p",
+        "(", ")", "_", "{Blind}-", "=", "=", "", "", "", "",
+        "[", "]", "+[", "+]", C_BACKSLASH, "+3", "", "<", ">", ""])
 
     ; L_NUMPAD
     k7.SetLayerKey(mode, L_NUMPAD, C_N7)

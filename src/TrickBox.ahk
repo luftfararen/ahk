@@ -2118,14 +2118,6 @@ LoadLayoutFromIni(index) {
             success := true
     } else if ver = "2" {
         if ApplyLayoutFromIni2(index) {
-            InitModLayer()
-            ApplyLayerLayoutFromIni(L_NAVI_CTRL, "NAVI_CTRL")
-            ApplyLayerLayoutFromIni(L_SYMBOL_NUM, "SYMBOL_NUM")
-            ApplyLayerLayoutFromIni(L_SYMBOL1, "SYMBOL1")
-            ApplyLayerLayoutFromIni(L_SYMBOL2, "SYMBOL2")
-            ApplyLayerLayoutFromIni(L_SELECT, "SELECT")
-            ApplyLayerLayoutFromIni(L_NUMPAD, "NUMPAD")
-            ApplyLayerLayoutFromIni(L_FUNC, "FUNC")
             success := true
         }
     }
@@ -2303,7 +2295,7 @@ Init() {
     global layer_id_to_mod_key_id
     layer_id_to_mod_key_id := [M1, M2, M3, M4, [M5, M6], M7, M8, M9]
 
-    InitModLayer()
+    InitModLayer(true)
 
     ; 6. レイアウト設定
     LoadLayoutConfig() ; LKey.LoadConfig(), Layes..LoadConfig(),
