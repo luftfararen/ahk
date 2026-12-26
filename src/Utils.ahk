@@ -2132,7 +2132,7 @@ GetModKeyIdByLayerId(layer_id) {
 
 /**
  * INIファイルからレイヤー配列構造および各 layer_id に紐付けられた設定を読み込み、mod_key_id にバインドします。
- * 新仕様の [LayerBinding] セクション、各レイヤーセクションの ModKeyId、レガシー [Settings] の順に優先適用します。
+ * [LayerBinding] セクションからレイヤー配列バインディングを読み込み、未指定時は既定値（default_bindings）を適用します。
  * @param {String} [ini_path=""] - INIファイルのパス
  */
 LoadLayerBindingsFromIni(ini_path := "") {
@@ -2162,11 +2162,9 @@ LoadLayerBindingsFromIni(ini_path := "") {
     default_bindings := [m1_val, m2_val, m3_val, m4_val, [m5_val, m6_val], m7_val, m8_val, m9_val]
     layer_id_to_mod_key_id := default_bindings.Clone()
 
-    ; 各レイヤーが明示的にバインド設定されたかを追跡するマップ (layer_id -> true)
-    explicit_bound := Map()
     applied_sections := Map()
 
-    ; 1. 新仕様: [LayerBinding] セクションからの読み込み (最優先)
+    ; 1. [LayerBinding] セクションからの読み込み
     try {
         sec_text := IniRead(ini_path, "LayerBinding")
         for line in StrSplit(sec_text, "`n", "`r") {
@@ -2194,19 +2192,16 @@ LoadLayerBindingsFromIni(ini_path := "") {
                     if (val == "" || val == "0" || val_lower == "none") {
                         ; 明示的な無効化
                         BindLayerToModKey(lay_id, 0)
-                        explicit_bound[lay_id] := true
                     } else {
                         mod_id := ResolveModKeyId(val)
                         if (mod_id is Array || mod_id > 0) {
                             BindLayerToModKey(lay_id, mod_id)
-                            explicit_bound[lay_id] := true
                             ApplyDynamicLayerSection(lay_id, key, ini_path)
                             applied_sections[key] := true
                         } else {
                             ; 不正な修飾キーIDの場合の安全なフォールバック
                             fallback_mod := (lay_id <= default_bindings.Length) ? default_bindings[lay_id] : 0
                             BindLayerToModKey(lay_id, fallback_mod)
-                            explicit_bound[lay_id] := true
                         }
                     }
                 }
@@ -2216,44 +2211,8 @@ LoadLayerBindingsFromIni(ini_path := "") {
         ; セクションが存在しない場合は無視
     }
 
-    ; 3. 後方互換性: [Settings] セクションからのレガシー設定読み込み
-    ; 3-A. [Settings] 修飾キー名 -> レイヤー名 (例: space=NAVI_CTRL, noconv=SHORTCUT_CTRL)
-    modifiers := ["space", "noconv", "conv", "tab", "f13", "f14"]
-    for mod_name in modifiers {
-        sec := ReadConfig("Settings", mod_name, "", ini_path)
-        if (sec != "") {
-            lay_id := ResolveLayerId(sec, true)
-            if (lay_id > 0 && !explicit_bound.Has(lay_id)) {
-                mod_id := ResolveModKeyId(mod_name)
-                if (mod_id is Array || mod_id > 0) {
-                    BindLayerToModKey(lay_id, mod_id)
-                    explicit_bound[lay_id] := true
-                    ApplyDynamicLayerSection(lay_id, sec, ini_path)
-                    applied_sections[sec] := true
-                }
-            }
-        }
-    }
-
-    ; 3-B. [Settings] レイヤー名 -> 修飾キー (例: NAVI_CTRL=M1, SYMBOL_NUM=space)
+    ; 2. 定義済みレイヤーで未適用のセクションがあればキー定義を適用
     known_layers := ["NAVI_CTRL", "SYMBOL_NUM", "SYMBOL1", "SYMBOL2", "SELECT", "NUMPAD", "SHIFT", "FUNC"]
-    for lay_name in known_layers {
-        lay_id := ResolveLayerId(lay_name, false)
-        if (lay_id > 0 && !explicit_bound.Has(lay_id)) {
-            mod_val := ReadConfig("Settings", lay_name, "", ini_path)
-            if (mod_val != "") {
-                mod_id := ResolveModKeyId(mod_val)
-                if (mod_id is Array || mod_id > 0) {
-                    BindLayerToModKey(lay_id, mod_id)
-                    explicit_bound[lay_id] := true
-                    ApplyDynamicLayerSection(lay_id, lay_name, ini_path)
-                    applied_sections[lay_name] := true
-                }
-            }
-        }
-    }
-
-    ; 4. 定義済みレイヤーで未適用のセクションがあればキー定義を適用
     for lay_name in known_layers {
         lay_id := ResolveLayerId(lay_name, false)
         if (lay_id > 0 && !applied_sections.Has(lay_name)) {

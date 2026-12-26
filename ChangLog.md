@@ -3,6 +3,36 @@
 All notable changes to this project will be documented in this file.
 The format is maintained in English with comprehensive technical details.
 
+## [2026-12-26] - Remove Legacy [Settings] LayerBinding Fallback
+
+### Overview
+
+- **Category**: Refactoring / Cleanup
+- **Affected Files**: `src/Utils.ahk`, `readme.adoc`
+- **Summary**: Removed legacy `[Settings]`-based layer binding fallbacks from `LoadLayerBindingsFromIni()` in `src/Utils.ahk` so that layer bindings are resolved exclusively from `[LayerBinding]` and `default_bindings`, and updated `readme.adoc` accordingly.
+
+### Technical Changes
+
+- **`src/Utils.ahk`**:
+  - `LoadLayerBindingsFromIni()`: Removed `[Settings]` modifier-to-layer and layer-to-modifier fallback loops and `explicit_bound` tracking. Retained `default_bindings` fallback, `[LayerBinding]` explicit disable (`0`/`none`/empty), and `ApplyDynamicLayerSection()` application for unapplied known layers.
+- **`readme.adoc`**:
+  - Removed legacy `[Settings]` layer binding documentation and updated `[LayerBinding]` description.
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate src\Utils.ahk src\TrickBox.ahk src\Preset.ahk` (exit code 0).
+- Executed `test/test_hold_mode.ahk` (all assertions passed, exit code 0).
+
+### Suggested Commit Message
+
+```text
+refactor(ini): remove legacy [Settings] LayerBinding fallback
+
+- Remove [Settings] modifier/layer binding loops from LoadLayerBindingsFromIni()
+- Keep default_bindings fallback, [LayerBinding] disable handling, and ApplyDynamicLayerSection()
+- Update readme.adoc to reflect current [LayerBinding] specification
+```
+
 ## [2026-12-25] - Fix INI Combination Loading, Key Resolution, and Mixed Brace Action Parsing
 
 ### Overview
