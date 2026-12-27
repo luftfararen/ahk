@@ -2281,7 +2281,8 @@ ApplyDynamicLayerSection(layer_id, section, ini_path := "", visited := "") {
     }
     if (visited.Has(sec_key)) {
         if (visited[sec_key] == "visiting") {
-            OutputDebug(Format("[ApplyDynamicLayerSection] Circular BaseLayer reference detected for section '{}'", section))
+            OutputDebug(Format("[ApplyDynamicLayerSection] Circular BaseLayer reference detected for section '{}'",
+                section))
         }
         return
     }
@@ -2310,7 +2311,8 @@ ApplyDynamicLayerSection(layer_id, section, ini_path := "", visited := "") {
                         if (!visited.Has(base_key)) {
                             ApplyDynamicLayerSection(base_id, base_val, ini_path, visited)
                         } else if (visited[base_key] == "visiting") {
-                            OutputDebug(Format("[ApplyDynamicLayerSection] Circular BaseLayer '{}' -> '{}' skipped", section, base_val))
+                            OutputDebug(Format("[ApplyDynamicLayerSection] Circular BaseLayer '{}' -> '{}' skipped",
+                                section, base_val))
                         }
                         global LAYOUT_KEYS, LAYOUT_SPECIAL_KEYS
                         copyLayer(LAYOUT_KEYS, base_id, layer_id)

@@ -2111,7 +2111,7 @@ LoadLayoutFromIni(index) {
             return
         }
     }
-    ver := ReadConfig(index, "ver", "1")
+    ver := ReadConfig(index, "ver", "2")
     success := false
     if ver = "1" {
         if ApplyLayoutFromIni(index)
