@@ -3,6 +3,44 @@
 All notable changes to this project will be documented in this file.
 The format is maintained in English with comprehensive technical details.
 
+## [2026-12-27] - Refactor Preset/Handler Hotkey Registration and Fix Indicator Config Loading
+
+### Overview
+
+- **Category**: Refactoring / Bug Fix
+- **Affected Files**: `src/Preset.ahk`, `src/Utils.ahk`, `src/Handler.ahk`, `src/TrickBox.ahk`
+- **Summary**: Fixed `IMEIndicator.LoadConfig()` numeric config parsing, `IMEIndicator.UpdateMouse()` offset references, `TypeAnalyzer.ToggleLogging()` OSD typo, and `ChangeFMIX15_FMIX15R_Layout()` `ResetIME()`. Deduplicated `InitModLayer()` function key bindings via `SetFunctionKeys()`, removed `InitModLayer()` from preset layout switchers, and converted `Handler.ahk` physical key remaps and number hotkeys into loop-based registrations.
+
+### Technical Changes
+
+- **`src/Preset.ahk`**:
+  - Added `ResetIME()` to `ChangeFMIX15_FMIX15R_Layout()` and removed `InitModLayer()` from all `ChangeXXXX_Layout()` switchers.
+  - Extracted `SetFunctionKeys(mode, layer_id)` helper to deduplicate `B_F1`–`B_F12` bindings across `L_NAVI_CTRL`, `L_SYMBOL_NUM`, `L_SHIFT`, and `L_FUNC`.
+- **`src/Utils.ahk`**:
+  - Updated `IMEIndicator.LoadConfig()` to use `ReadConfigInt()` for `ImeIndicatorMode`, dot sizes, and offsets.
+  - Fixed `IMEIndicator.UpdateMouse()` to reference `this.mouse_offset_x` / `this.mouse_offset_y`.
+  - Fixed `TypeAnalyzer.ToggleLogging()` OSD text from `"TypeAnalyzer:TypeAnalyzer "` to `"TypeAnalyzer: "`.
+- **`src/Handler.ahk`**:
+  - Replaced repeated `^#1`..`^#0` and `#1`..`#9` hotkeys with `RegisterNaviCtrlNumberHotkeys()`.
+  - Replaced 60+ physical key `*<key>:: obj.Down()` / `*<key> up:: obj.Up()` bindings with `RegisterRemapHotkeys()` using `.Bind(obj)` to safely capture loop targets.
+- **`src/TrickBox.ahk`**:
+  - Included accompanying updates in working tree.
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate src\TrickBox.ahk src\Utils.ahk src\Preset.ahk src\Handler.ahk` (exit code 0).
+
+### Suggested Commit Message
+
+```text
+refactor: deduplicate Preset/Handler hotkeys and fix indicator config bugs
+
+- Use ReadConfigInt() in IMEIndicator.LoadConfig() and fix UpdateMouse() offsets
+- Fix TypeAnalyzer.ToggleLogging() OSD typo and add ResetIME() to FMIX15
+- Extract SetFunctionKeys() in Preset.ahk and remove InitModLayer() from presets
+- Loopify remap and number hotkeys in Handler.ahk via RegisterRemapHotkeys()
+```
+
 ## [2026-12-27] - Fix INI Layer Grid Alignment and Recursive BaseLayer Resolution
 
 ### Overview

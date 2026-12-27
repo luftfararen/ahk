@@ -1215,7 +1215,7 @@ class TypeAnalyzer {
     static ToggleLogging() {
         this.is_logging_enabled := !this.is_logging_enabled
         TypeAnalyzer.SaveConfig()
-        ShowOSD("TypeAnalyzer:TypeAnalyzer " . (this.is_logging_enabled ? "ON" : "OFF"))
+        ShowOSD("TypeAnalyzer: " . (this.is_logging_enabled ? "ON" : "OFF"))
     }
 
     /**
@@ -2792,8 +2792,8 @@ class IMEIndicator {
         MouseGetPos(&mx, &my)
 
         static dpi_scale := A_ScreenDPI
-        static offset_x := Round(dpi_scale * this.caret_offset_x / 960 * 8)
-        static offset_y := Round(dpi_scale * this.caret_offset_y / 960 * 8)
+        static offset_x := Round(dpi_scale * this.mouse_offset_x / 960 * 8)
+        static offset_y := Round(dpi_scale * this.mouse_offset_y / 960 * 8)
 
         if (mx = last_x && my = last_y) {
             if ime_state_value > 0 {
@@ -2859,21 +2859,15 @@ class IMEIndicator {
      */
     static LoadConfig() {
         try {
-            this.ime_indicator_mode := ReadConfig("Settings", "ImeIndicatorMode", "")
-            ; if (mode_val != "") {
-            ;     this.ime_indicator_mode := Integer(mode_val)
-            ; } else {
-            ;     enabled_val := ReadConfig("Settings", "ImeIndicatorEnabled", "1")
-            ;     this.ime_indicator_mode := (enabled_val == "1") ? 3 : 0
-            ; }
+            this.ime_indicator_mode := ReadConfigInt("Settings", "ImeIndicatorMode", 3)
             this.color_japanese := ReadConfig("Settings", "ColorJapanese", this.color_japanese)
             this.color_english := ReadConfig("Settings", "ColorEnglish", this.color_english)
-            this.caret_dot_size := ReadConfig("Settings", "CaretDotSize", this.caret_dot_size)
-            this.caret_offset_x := ReadConfig("Settings", "CaretOffsetX", this.caret_offset_x)
-            this.caret_offset_y := ReadConfig("Settings", "CaretOffsetY", this.caret_offset_y)
-            this.mouse_dot_size := ReadConfig("Settings", "MouseDotSize", this.mouse_dot_size)
-            this.mouse_offset_x := ReadConfig("Settings", "MouseOffsetX", this.mouse_offset_x)
-            this.mouse_offset_y := ReadConfig("Settings", "MouseOffsetY", this.mouse_offset_y)
+            this.caret_dot_size := ReadConfigInt("Settings", "CaretDotSize", this.caret_dot_size)
+            this.caret_offset_x := ReadConfigInt("Settings", "CaretOffsetX", this.caret_offset_x)
+            this.caret_offset_y := ReadConfigInt("Settings", "CaretOffsetY", this.caret_offset_y)
+            this.mouse_dot_size := ReadConfigInt("Settings", "MouseDotSize", this.mouse_dot_size)
+            this.mouse_offset_x := ReadConfigInt("Settings", "MouseOffsetX", this.mouse_offset_x)
+            this.mouse_offset_y := ReadConfigInt("Settings", "MouseOffsetY", this.mouse_offset_y)
         } catch {
             this.ime_indicator_mode := 3
         }

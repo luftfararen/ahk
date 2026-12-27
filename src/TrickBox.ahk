@@ -2138,7 +2138,7 @@ ApplyLayoutFromIni(index) {
     if name = ""
         return false
     layout := ReadConfig(index, "Layout", "")
-    num := ReadConfig(index, "Num", "1234567890-^\") L
+    num := ReadConfig(index, "Num", "1234567890-^\")
     shift_layout := ReadConfig(index, "ShiftLayout", "")
     shift_num := ReadConfig(index, "ShiftNum", "")
 

@@ -148,6 +148,7 @@ ChangeFMIX13_Minato_Layout() {
  */
 ChangeFMIX15_FMIX15R_Layout() {
     KeyLayout.Store("FMIX15-FMIX15R[Built-in]", "qwldkjfuy;asrtghneiozxcvbpm,./")
+    ResetIME()
 
     global e, t, d
 
@@ -265,18 +266,7 @@ InitModLayer(force := false) {
     right.SetLayerKey(mode, L_SELECT, "+{Right}")
 
     ; L_NAVI_CTRL
-    k1.SetLayerKey(mode, L_NAVI_CTRL, B_F1)
-    k2.SetLayerKey(mode, L_NAVI_CTRL, B_F2)
-    k3.SetLayerKey(mode, L_NAVI_CTRL, B_F3)
-    k4.SetLayerKey(mode, L_NAVI_CTRL, B_F4)
-    k5.SetLayerKey(mode, L_NAVI_CTRL, B_F5)
-    k6.SetLayerKey(mode, L_NAVI_CTRL, B_F6)
-    k7.SetLayerKey(mode, L_NAVI_CTRL, B_F7)
-    k8.SetLayerKey(mode, L_NAVI_CTRL, B_F8)
-    k9.SetLayerKey(mode, L_NAVI_CTRL, B_F9)
-    k0.SetLayerKey(mode, L_NAVI_CTRL, B_F10)
-    minus.SetLayerKey(mode, L_NAVI_CTRL, B_F11)
-    hat.SetLayerKey(mode, L_NAVI_CTRL, B_F12)
+    SetFunctionKeys(mode, L_NAVI_CTRL)
     yen.SetLayerKey(mode, L_NAVI_CTRL, "^+{sc07D}")
 
     SetLayerKeys(LAYOUT_30_KEYS, mode, L_NAVI_CTRL, [
@@ -292,18 +282,7 @@ InitModLayer(force := false) {
     space.SetLayerKey(mode, L_NAVI_CTRL, "{Blind}{Enter}")
 
     ; L_SYMBOL_NUM
-    k1.SetLayerKey(mode, L_SYMBOL_NUM, B_F1)
-    k2.SetLayerKey(mode, L_SYMBOL_NUM, B_F2)
-    k3.SetLayerKey(mode, L_SYMBOL_NUM, B_F3)
-    k4.SetLayerKey(mode, L_SYMBOL_NUM, B_F4)
-    k5.SetLayerKey(mode, L_SYMBOL_NUM, B_F5)
-    k6.SetLayerKey(mode, L_SYMBOL_NUM, B_F6)
-    k7.SetLayerKey(mode, L_SYMBOL_NUM, B_F7)
-    k8.SetLayerKey(mode, L_SYMBOL_NUM, B_F8)
-    k9.SetLayerKey(mode, L_SYMBOL_NUM, B_F9)
-    k0.SetLayerKey(mode, L_SYMBOL_NUM, B_F10)
-    minus.SetLayerKey(mode, L_SYMBOL_NUM, B_F11)
-    hat.SetLayerKey(mode, L_SYMBOL_NUM, B_F12)
+    SetFunctionKeys(mode, L_SYMBOL_NUM)
 
     SetLayerKeys(LAYOUT_30_KEYS, mode, L_SYMBOL_NUM, [
         "?", "{Blind}/", B_NMUL, B_NADD, ":=", C_YEN, C_N7, C_N8, C_N9, "+^p",
@@ -345,34 +324,24 @@ InitModLayer(force := false) {
         "~", C_HAT, ":", "|", "\", "", "", "<=", ">=", ""])        ;Tilde, Circumflex, Colon, Vertical Line, Backslash
 
     ; L_SHIFT
-    k1.SetLayerKey(mode, L_SHIFT, B_F1)
-    k2.SetLayerKey(mode, L_SHIFT, B_F2)
-    k3.SetLayerKey(mode, L_SHIFT, B_F3)
-    k4.SetLayerKey(mode, L_SHIFT, B_F4)
-    k5.SetLayerKey(mode, L_SHIFT, B_F5)
-    k6.SetLayerKey(mode, L_SHIFT, B_F6)
-    k7.SetLayerKey(mode, L_SHIFT, B_F7)
-    k8.SetLayerKey(mode, L_SHIFT, B_F8)
-    k9.SetLayerKey(mode, L_SHIFT, B_F9)
-    k0.SetLayerKey(mode, L_SHIFT, B_F10)
-    minus.SetLayerKey(mode, L_SHIFT, B_F11)
-    hat.SetLayerKey(mode, L_SHIFT, B_F12)
+    SetFunctionKeys(mode, L_SHIFT)
     colon.SetLayerKey(mode, L_SHIFT, "+{Enter}")
     closebracket.SetLayerKey(mode, L_SHIFT, "+]")
 
     ; L_FUNC (conv + f14 同時押し)
-    k1.SetLayerKey(mode, L_FUNC, B_F1)
-    k2.SetLayerKey(mode, L_FUNC, B_F2)
-    k3.SetLayerKey(mode, L_FUNC, B_F3)
-    k4.SetLayerKey(mode, L_FUNC, B_F4)
-    k5.SetLayerKey(mode, L_FUNC, B_F5)
-    k6.SetLayerKey(mode, L_FUNC, B_F6)
-    k7.SetLayerKey(mode, L_FUNC, B_F7)
-    k8.SetLayerKey(mode, L_FUNC, B_F8)
-    k9.SetLayerKey(mode, L_FUNC, B_F9)
-    k0.SetLayerKey(mode, L_FUNC, B_F10)
-    minus.SetLayerKey(mode, L_FUNC, B_F11)
-    hat.SetLayerKey(mode, L_FUNC, B_F12)
+    SetFunctionKeys(mode, L_FUNC)
+}
+
+/**
+ * 指定されたレイヤーの数字段 (k1..hat) に F1..F12 を一括登録します。
+ */
+SetFunctionKeys(mode, layer_id) {
+    global k1, k2, k3, k4, k5, k6, k7, k8, k9, k0, minus, hat
+    func_keys := [k1, k2, k3, k4, k5, k6, k7, k8, k9, k0, minus, hat]
+    func_actions := [B_F1, B_F2, B_F3, B_F4, B_F5, B_F6, B_F7, B_F8, B_F9, B_F10, B_F11, B_F12]
+    for idx, key_obj in func_keys {
+        key_obj.SetLayerKey(mode, layer_id, func_actions[idx])
+    }
 }
 
 ChangeLayout(layout_name) {
