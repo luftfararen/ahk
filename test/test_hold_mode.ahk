@@ -634,6 +634,15 @@ Test_ImeState_And_Backspace_Safety() {
     Assert(ResolveKeyText("a|b") == "a|b", "ResolveKeyText('a|b') -> 'a|b'")
     Assert(BuildSendText("+{sc002}") == "+{sc002}", "BuildSendText('+{sc002}') preserves '+{sc002}'")
     Assert(BuildSendText("+{sc003}") == "+{sc003}", "BuildSendText('+{sc003}') preserves '+{sc003}'")
+    Assert(ResolveKeyText("{BS}ta") == "{BS}ta", "ResolveKeyText('{BS}ta') preserves '{BS}ta'")
+    Assert(BuildSendText("{BS}ta") == "{BS}ta", "BuildSendText('{BS}ta') preserves '{BS}ta'")
+
+    ; --- INI Combination (Mode=0 + m_s_t = "7, 150, 0", ite, {BS}ta) Test ---
+    global s, f
+    s.SetMode(1, 0)
+    f.SetMode(1, 0)
+    RegistIMECombination(HoldMode(7, 150, 0), s, f, "ite", "{BS}ta", "")
+    Assert(s.hold_mode_ime_org == 7, "RegistIMECombination overrides Mode=0 to 7 on s.hold_mode_ime_org")
 
     ; 3. SendKeyWithShift() および _EvaluateChord() の ime_state パラメータ受け渡し
     test_key := LKey("q")
