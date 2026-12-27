@@ -809,7 +809,8 @@ BuildSendText(text, prefix := "") {
         return "{none}"
 
     ; {Blind} や 意図的な修飾記号付きマクロ（2文字以上）、または {BS}ta のような複合 {...} 文字列の場合はそのまま返す
-    if InStr(text, "{Blind}", false) || (StrLen(text) > 1 && HasModifierSymbols(text)) || (!IsSingleBraceText(text) && RegExMatch(text, "\{[^{}]+\}"))
+    if InStr(text, "{Blind}", false) || (StrLen(text) > 1 && HasModifierSymbols(text)) || (!IsSingleBraceText(text) &&
+    RegExMatch(text, "\{[^{}]+\}"))
         return text
 
     ; 1文字の素の記号のみを安全にエスケープ（ただし単一波括弧の場合はスキップ）
@@ -1788,7 +1789,10 @@ MakeLayoutMap(layout_str := "") {
     }
     l := LayoutString(layout_str)
     for i, key in QWERTY_CHARS {
-        res_map.Set(EntryName(key), l.GetElement(i))
+        val := l.GetElement(i)
+        if (val != "__EMPTY__") {
+            res_map.Set(EntryName(key), val)
+        }
     }
     return res_map
 }
@@ -1893,9 +1897,12 @@ ApplyCombinationsFromIni(section, prefix, is_ime) {
                             RegistIMECombination(mode, layer_obj, target_obj, action1, action2, action3)
                         else
                             RegistCombination(mode, layer_obj, target_obj, action1, action2, action3)
-                        OutputDebug(Format("[ApplyCombinationsFromIni] Registered {}: {} -> {} (ime={}, mode={}, act1={}, act2={})", section, keys[1], keys[2], is_ime, IsObject(mode) ? mode.mode : mode, action1, action2))
+                        OutputDebug(Format(
+                            "[ApplyCombinationsFromIni] Registered {}: {} -> {} (ime={}, mode={}, act1={}, act2={})",
+                            section, keys[1], keys[2], is_ime, IsObject(mode) ? mode.mode : mode, action1, action2))
                     } else {
-                        OutputDebug(Format("[ApplyCombinationsFromIni] Failed to resolve keys in {}: {} -> {} (ime={})", section, keys[1], keys[2], is_ime))
+                        OutputDebug(Format("[ApplyCombinationsFromIni] Failed to resolve keys in {}: {} -> {} (ime={})",
+                            section, keys[1], keys[2], is_ime))
                     }
                 }
             }
@@ -2196,8 +2203,7 @@ LoadLayerBindingsFromIni(ini_path := "") {
                         mod_id := ResolveModKeyId(val)
                         if (mod_id is Array || mod_id > 0) {
                             BindLayerToModKey(lay_id, mod_id)
-                            ApplyDynamicLayerSection(lay_id, key, ini_path)
-                            applied_sections[key] := true
+                            ApplyDynamicLayerSection(lay_id, key, ini_path, applied_sections)
                         } else {
                             ; 不正な修飾キーIDの場合の安全なフォールバック
                             fallback_mod := (lay_id <= default_bindings.Length) ? default_bindings[lay_id] : 0
@@ -2215,9 +2221,8 @@ LoadLayerBindingsFromIni(ini_path := "") {
     known_layers := ["NAVI_CTRL", "SYMBOL_NUM", "SYMBOL1", "SYMBOL2", "SELECT", "NUMPAD", "SHIFT", "FUNC"]
     for lay_name in known_layers {
         lay_id := ResolveLayerId(lay_name, false)
-        if (lay_id > 0 && !applied_sections.Has(lay_name)) {
-            ApplyDynamicLayerSection(lay_id, lay_name, ini_path)
-            applied_sections[lay_name] := true
+        if (lay_id > 0 && !applied_sections.Has(StrUpper(lay_name))) {
+            ApplyDynamicLayerSection(lay_id, lay_name, ini_path, applied_sections)
         }
     }
 }
@@ -2263,10 +2268,25 @@ SaveLayerBindingsToIni(ini_path := "") {
  * @param {String} section - セクション名
  * @param {String} [ini_path=""] - INIファイルパス
  */
-ApplyDynamicLayerSection(layer_id, section, ini_path := "") {
+ApplyDynamicLayerSection(layer_id, section, ini_path := "", visited := "") {
     if ini_path == "" {
         ini_path := A_ScriptDir . "\config.ini"
     }
+    if !(visited is Map) {
+        visited := Map()
+    }
+    sec_key := StrUpper(Trim(section))
+    if (sec_key == "") {
+        return
+    }
+    if (visited.Has(sec_key)) {
+        if (visited[sec_key] == "visiting") {
+            OutputDebug(Format("[ApplyDynamicLayerSection] Circular BaseLayer reference detected for section '{}'", section))
+        }
+        return
+    }
+    visited[sec_key] := "visiting"
+
     try {
         section_text := IniRead(ini_path, section)
     } catch {
@@ -2274,7 +2294,7 @@ ApplyDynamicLayerSection(layer_id, section, ini_path := "") {
     }
 
     if section_text != "" {
-        ; 0. BaseLayer 指定があれば継承元レイヤーをコピー (例: BaseLayer=SYMBOL_NUM)
+        ; 0. BaseLayer 指定があれば継承元レイヤーを先に再帰適用してからコピー (例: BaseLayer=SYMBOL_NUM)
         for line in StrSplit(section_text, "`n", "`r") {
             line := Trim(line)
             if (line == "" || SubStr(line, 1, 1) == ";")
@@ -2286,10 +2306,18 @@ ApplyDynamicLayerSection(layer_id, section, ini_path := "") {
                     base_val := Trim(RegExReplace(SubStr(line, pos + 1), "[\t ]+;.*$"))
                     base_id := ResolveLayerId(base_val, false)
                     if (base_id > 0) {
-                        global LAYOUT_KEYS
+                        base_key := StrUpper(Trim(base_val))
+                        if (!visited.Has(base_key)) {
+                            ApplyDynamicLayerSection(base_id, base_val, ini_path, visited)
+                        } else if (visited[base_key] == "visiting") {
+                            OutputDebug(Format("[ApplyDynamicLayerSection] Circular BaseLayer '{}' -> '{}' skipped", section, base_val))
+                        }
+                        global LAYOUT_KEYS, LAYOUT_SPECIAL_KEYS
                         copyLayer(LAYOUT_KEYS, base_id, layer_id)
+                        copyLayer(LAYOUT_SPECIAL_KEYS, base_id, layer_id)
                     } else {
-                        OutputDebug(Format("[ApplyDynamicLayerSection] Unknown BaseLayer '{}' in section '{}'", base_val, section))
+                        OutputDebug(Format("[ApplyDynamicLayerSection] Unknown BaseLayer '{}' in section '{}'",
+                            base_val, section))
                     }
                 }
             }
@@ -2337,12 +2365,14 @@ ApplyDynamicLayerSection(layer_id, section, ini_path := "") {
                     if key_obj {
                         key_obj.SetLayerKey(-1, layer_id, val)
                     } else {
-                        OutputDebug(Format("[ApplyDynamicLayerSection] Failed to resolve key '{}' in section '{}'", key_name, section))
+                        OutputDebug(Format("[ApplyDynamicLayerSection] Failed to resolve key '{}' in section '{}'",
+                            key_name, section))
                     }
                 }
             }
         }
     }
+    visited[sec_key] := "done"
 }
 
 /**
@@ -2390,14 +2420,16 @@ ApplyLayerLayoutFromIni(layer_id, section) {
 
     for i, keyObj in LAYOUT_KEYS {
         name := EntryName(QWERTY_CHARS[i])
-
-        ;layout_map[name]が"
-        keyObj.SetLayerKey(-1, layer_id, layout_map.Get(name, ""))
+        if layout_map.Has(name) {
+            keyObj.SetLayerKey(-1, layer_id, layout_map[name])
+        }
     }
 
     for i, keyObj in LAYOUT_SPECIAL_KEYS {
         name := EntryName(LAYOUT_SPECIAL_NAMES[i])
-        keyObj.SetLayerKey(-1, layer_id, layout_map.Get(name, ""))
+        if layout_map.Has(name) {
+            keyObj.SetLayerKey(-1, layer_id, layout_map[name])
+        }
     }
 
 }
@@ -2433,14 +2465,29 @@ SetLKeyMode(layout_keys, mode, ime_mode := -1) {
  * @returns {String} 結合されたレイアウト文字列
  */
 ReadLayoutTextFromIni(section, prefix) {
-    layout := ReadConfig(section, prefix . "00", "")
-    loop LAYOUT_KEYS.Length - 1 {
-        str := ReadConfig(section, prefix . Format("{:02d}", A_Index), "")
-        if str == ""
-            break
-        layout .= " " . str
+    ; L00(13キー), L01(12キー), L02(12キー), L03(11キー) の各行を位置ズレなく結合する
+    row_sizes := [13, 12, 12, 11]
+    rows := []
+    has_any := false
+    loop 4 {
+        idx := A_Index - 1
+        str := ReadConfig(section, prefix . Format("{:02d}", idx), "")
+        if (str != "") {
+            has_any := true
+            rows.Push(str)
+        } else {
+            ; 空行の場合は該当段のキー数分のプレースホルダ（__EMPTY__）で位置を保持
+            empty_row := ""
+            loop row_sizes[A_Index] {
+                empty_row .= (A_Index > 1 ? " " : "") . "__EMPTY__"
+            }
+            rows.Push(empty_row)
+        }
     }
-    return layout
+    if (!has_any) {
+        return ""
+    }
+    return StrJoin(" ", rows)
 }
 
 /**

@@ -3,6 +3,41 @@
 All notable changes to this project will be documented in this file.
 The format is maintained in English with comprehensive technical details.
 
+## [2026-12-27] - Fix INI Layer Grid Alignment and Recursive BaseLayer Resolution
+
+### Overview
+
+- **Category**: Bug Fix / Refactoring
+- **Affected Files**: `src/Utils.ahk`, `src/config_sample.ini`, `misc/config.ini`, `readme.adoc`
+- **Summary**: Fixed row-by-row grid alignment in `ReadLayoutTextFromIni()` when `L00` is empty, preserved inherited/existing layer mappings in `ApplyLayerLayoutFromIni()`, added `LAYOUT_SPECIAL_KEYS` copying for `BaseLayer`, and implemented recursive `BaseLayer` dependency resolution with circular reference guards in `ApplyDynamicLayerSection()` / `LoadLayerBindingsFromIni()`.
+
+### Technical Changes
+
+- **`src/Utils.ahk`**:
+  - `ReadLayoutTextFromIni()` & `MakeLayoutMap()`: Padded empty `L00`–`L03` rows with `__EMPTY__` placeholders based on row sizes (13/12/12/11) so `L01`–`L03` do not shift into `L00`.
+  - `ApplyLayerLayoutFromIni()`: Only calls `SetLayerKey()` when `layout_map.Has(name)` to preserve `BaseLayer`-inherited or default mappings.
+  - `ApplyDynamicLayerSection()`: Added `visited` map (case-normalized section keys) to recursively apply `BaseLayer` dependencies before `copyLayer()` (including `LAYOUT_SPECIAL_KEYS`) and guard against circular references with `OutputDebug` logging.
+  - `LoadLayerBindingsFromIni()`: Shared `applied_sections` as the `visited` map with `ApplyDynamicLayerSection()` to prevent duplicate overrides.
+- **`src/config_sample.ini`, `misc/config.ini`, `readme.adoc`**:
+  - Updated sample INI configurations and documentation.
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate src\Utils.ahk src\TrickBox.ahk src\Preset.ahk` (exit code 0).
+- Executed `test/test_hold_mode.ahk` (all assertions passed, exit code 0).
+
+### Suggested Commit Message
+
+```text
+fix(ini): fix layer grid alignment and recursive BaseLayer resolution
+
+- Preserve row positions in ReadLayoutTextFromIni() when L00..L03 rows are empty
+- Skip unset keys in ApplyLayerLayoutFromIni() to protect inherited layers
+- Add recursive BaseLayer resolution with visited/circular guard in ApplyDynamicLayerSection()
+- Copy LAYOUT_SPECIAL_KEYS alongside LAYOUT_KEYS during BaseLayer inheritance
+- Update config_sample.ini, misc/config.ini, and readme.adoc
+```
+
 ## [2026-12-26] - Remove Legacy [Settings] LayerBinding Fallback
 
 ### Overview

@@ -340,8 +340,7 @@ SELECT = M5, M6
 NUMPAD = M7
 SHIFT = M8
 FUNC = M9
-; カスタムレイヤーを無変換 (M2) にバインドする例
-SHORTCUT_CTRL = M2
+
 
 ; ============================================================================
 ; 各レイヤーの個別定義
@@ -355,18 +354,21 @@ u = {Blind}{Home}
 o = {Blind}{End}
 i = {Blind}{Backspace}
 
+[SHORTCUT_CTRL]
+a = ^a
+s = ^s
+c = ^c
+v = ^v
+
 [SELECT]
+BaseLayer = SYMBOL_NSHORTCUT_CTRLM ;ベースレイヤーからコピーする
+s = {none} ;無効化
 h = +{Home}
 j = +{Left}
 k = +{Down}
 l = +{Right}
 u = {Backspace}
 
-[SHORTCUT_CTRL]
-a = ^a
-s = ^s
-c = ^c
-v = ^v
 ----
 
 == 設定エディタについて
