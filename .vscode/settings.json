@@ -1,4 +1,5 @@
 {
   "otakLsp.enableGrammarCheck": false,
-  "otakLsp.enableSemanticHighlight": false
+  "otakLsp.enableSemanticHighlight": false,
+  "editor.autoClosingBrackets": "never"
 }

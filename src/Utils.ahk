@@ -664,9 +664,8 @@ ResolveKeyText_Single(str) {
         return ""
     }
 
-    ; すでに {Blind}... や {sc...}、{Enter}、または +1 等の明示コードが渡されている場合は二重変換しない
-    if (SubStr(str, 1, 1) == "{" && SubStr(str, -1) == "}") || InStr(str, "{Blind}", false) || (StrLen(str) > 1 &&
-    HasModifierSymbols(str)) {
+    ; すでに {Blind}... や {sc...}、{Enter}、{BS}ta のような {...} を含む文字列、または +1 等の明示コードが渡されている場合は二重変換しない
+    if RegExMatch(str, "\{[^{}]+\}") || InStr(str, "{Blind}", false) || (StrLen(str) > 1 && HasModifierSymbols(str)) {
         return str
     }
 
@@ -727,12 +726,24 @@ GetKeyObjByName(name) {
  * @returns {Object|Boolean} 見つかったキーオブジェクト
  */
 GetKeyObjByLogicalName(name, is_ime := false) {
+    name := Trim(name)
+    if (name == "") {
+        return false
+    }
     global LAYOUT_KEYS
-    norm_name := EntryName(name)
+    norm_name := StrLower(EntryName(name))
+    disp_name := StrLower(DispStr(name))
     for keyObj in LAYOUT_KEYS {
         current_text := is_ime ? keyObj.ime_key_text : keyObj.key_text
-        if (EntryName(current_text) == norm_name) {
-            return keyObj
+        if (current_text == "" || current_text == "{none}") {
+            continue
+        }
+        try {
+            if (StrLower(EntryName(current_text)) == norm_name || StrLower(DispStr(current_text)) == disp_name) {
+                return keyObj
+            }
+        } catch {
+            continue
         }
     }
     return GetKeyObjByName(name)
@@ -797,8 +808,9 @@ BuildSendText(text, prefix := "") {
     if text == "{none}"
         return "{none}"
 
-    ; {Blind} や 意図的な修飾記号付きマクロ（2文字以上）の場合はそのまま返す
-    if InStr(text, "{Blind}", false) || (StrLen(text) > 1 && HasModifierSymbols(text))
+    ; {Blind} や 意図的な修飾記号付きマクロ（2文字以上）、または {BS}ta のような複合 {...} 文字列の場合はそのまま返す
+    if InStr(text, "{Blind}", false) || (StrLen(text) > 1 && HasModifierSymbols(text)) || (!IsSingleBraceText(text) &&
+    RegExMatch(text, "\{[^{}]+\}"))
         return text
 
     ; 1文字の素の記号のみを安全にエスケープ（ただし単一波括弧の場合はスキップ）
@@ -1203,7 +1215,7 @@ class TypeAnalyzer {
     static ToggleLogging() {
         this.is_logging_enabled := !this.is_logging_enabled
         TypeAnalyzer.SaveConfig()
-        ShowOSD("TypeAnalyzer:TypeAnalyzer " . (this.is_logging_enabled ? "ON" : "OFF"))
+        ShowOSD("TypeAnalyzer: " . (this.is_logging_enabled ? "ON" : "OFF"))
     }
 
     /**
@@ -1605,6 +1617,7 @@ class KeyLayout {
      * @param {Boolean} [ime=false] - IME ON 時にも同時に適用するかどうか
      */
     static Store(name, layout, num_layout := "1234567890-^¥", shift_layout := "", shift_num := "", ime := false) {
+        KeyLayout.InitLayout()
 
         ResetCombinations()
         this.current_layout := name
@@ -1630,6 +1643,19 @@ class KeyLayout {
         SetLKeyMode(LAYOUT_KEYS, 1, 0)
     }
 
+    static InitLayout() {
+        KeyLayout._StoreFullImpl("1234567890-^¥qwertyuiop@[asdfghjkl;:]zxcvbnm,./\")
+    }
+
+    static _StoreFullImpl(layout := "1234567890-^¥qwertyuiop@[asdfghjkl;:]zxcvbnm,./\", shift_layout := "") {
+        l := LayoutString(layout), ls := LayoutString(shift_layout)
+        global LAYOUT_KEYS
+        for i, keyObj in LAYOUT_KEYS {
+            keyObj.SetKey(l.GetElement(i), ls.GetElement(i))
+            keyObj.SetMode(1, 0)
+        }
+    }
+
     /**
      * すべてのキー配列オブジェクトに対し、指定されたキーレイアウト定義から基本キー（IME OFF時）のマッピングを設定・保存します。
      * @param {String} name - レイアウト識別名
@@ -1646,12 +1672,7 @@ class KeyLayout {
             }
         }
 
-        l := LayoutString(layout), ls := LayoutString(shift_layout)
-        global LAYOUT_KEYS
-        for i, keyObj in LAYOUT_KEYS {
-            keyObj.SetKey(l.GetElement(i), ls.GetElement(i))
-            keyObj.SetMode(1, 0)
-        }
+        KeyLayout._StoreFullImpl(layout, shift_layout)
         SetLKeyMode(LAYOUT_KEYS, 1, 0)
     }
     /**
@@ -1768,7 +1789,10 @@ MakeLayoutMap(layout_str := "") {
     }
     l := LayoutString(layout_str)
     for i, key in QWERTY_CHARS {
-        res_map.Set(EntryName(key), l.GetElement(i))
+        val := l.GetElement(i)
+        if (val != "__EMPTY__") {
+            res_map.Set(EntryName(key), val)
+        }
     }
     return res_map
 }
@@ -1797,6 +1821,7 @@ ApplyCombinationsFromIni(section, prefix, is_ime) {
             if SubStr(key_name, 1, prefix_len) == prefix {
                 key_pair := SubStr(key_name, prefix_len + 1) ; 例: "f+d"
                 val := Trim(SubStr(line, pos + 1))
+                val := Trim(RegExReplace(val, "[\t ]+;.*$")) ; 行末のインラインコメントを除去
                 if val == ""
                     continue
 
@@ -1819,13 +1844,16 @@ ApplyCombinationsFromIni(section, prefix, is_ime) {
                         mode_val := 7 ; 不正なモード番号は安全なデフォルト Mode 7 にフォールバック
                     }
                     if (mode_parts.Length >= 3) {
-                        hold_th := (IsInteger(mode_parts[2]) && Integer(mode_parts[2]) > 0) ? Integer(mode_parts[2]) :
+                        hold_th := (IsInteger(mode_parts[2]) && Integer(mode_parts[2]) > 0) ? Integer(mode_parts[2]
+                        ) :
                             Layers.hold_th
-                        b_time := (IsInteger(mode_parts[3]) && Integer(mode_parts[3]) >= 0) ? Integer(mode_parts[3]) :
+                        b_time := (IsInteger(mode_parts[3]) && Integer(mode_parts[3]) >= 0) ? Integer(mode_parts[3]
+                        ) :
                             ((mode_val = 8) ? Layers.b_time2 : Layers.b_time)
                         mode := HoldMode(mode_val, hold_th, b_time)
                     } else if (mode_parts.Length == 2) {
-                        hold_th := (IsInteger(mode_parts[2]) && Integer(mode_parts[2]) > 0) ? Integer(mode_parts[2]) :
+                        hold_th := (IsInteger(mode_parts[2]) && Integer(mode_parts[2]) > 0) ? Integer(mode_parts[2]
+                        ) :
                             Layers.hold_th
                         b_time := (mode_val = 8) ? Layers.b_time2 : Layers.b_time
                         mode := HoldMode(mode_val, hold_th, b_time)
@@ -1869,6 +1897,12 @@ ApplyCombinationsFromIni(section, prefix, is_ime) {
                             RegistIMECombination(mode, layer_obj, target_obj, action1, action2, action3)
                         else
                             RegistCombination(mode, layer_obj, target_obj, action1, action2, action3)
+                        OutputDebug(Format(
+                            "[ApplyCombinationsFromIni] Registered {}: {} -> {} (ime={}, mode={}, act1={}, act2={})",
+                            section, keys[1], keys[2], is_ime, IsObject(mode) ? mode.mode : mode, action1, action2))
+                    } else {
+                        OutputDebug(Format("[ApplyCombinationsFromIni] Failed to resolve keys in {}: {} -> {} (ime={})",
+                            section, keys[1], keys[2], is_ime))
                     }
                 }
             }
@@ -1896,10 +1930,8 @@ ApplyLayoutFromIni2(section) {
     layout_ime_sec := ReadConfig(section, "LayoutIME", layout_sec)
 
     ; LKey のモード指定を取得
-    hold_mode := ReadConfig(layout_sec, "Mode", "1")
-    hold_mode_ime := (layout_ime_sec != "") ? ReadConfig(layout_ime_sec, "Mode", "0") : hold_mode
-    global LAYOUT_KEYS
-    SetLKeyMode(LAYOUT_KEYS, hold_mode, hold_mode_ime)
+    hold_mode := ReadConfigInt(layout_sec, "Mode", 1)
+    hold_mode_ime := (layout_ime_sec != "") ? ReadConfigInt(layout_ime_sec, "Mode", 0) : hold_mode
 
     ; 1. IME-off レイアウトの読み込み
     layout := ReadLayoutTextFromIni(layout_sec, "L")
@@ -1943,6 +1975,10 @@ ApplyLayoutFromIni2(section) {
 
     ; 基本レイアウトの設定
     KeyLayout.StoreFromMap(name, layout_map, shift_map, ime_map, ime_shift_map)
+
+    ; LKey のモード指定を適用 (StoreFromMap によるデフォルトリセット後に適用)
+    global LAYOUT_KEYS
+    SetLKeyMode(LAYOUT_KEYS, hold_mode, hold_mode_ime)
 
     ; --- 追加: Mode 4 コンビネーションの動的読み込み ---
     ApplyCombinationsFromIni(layout_sec, "m_", false)  ; IME OFF 用
@@ -2103,7 +2139,7 @@ GetModKeyIdByLayerId(layer_id) {
 
 /**
  * INIファイルからレイヤー配列構造および各 layer_id に紐付けられた設定を読み込み、mod_key_id にバインドします。
- * 新仕様の [LayerBinding] セクション、各レイヤーセクションの ModKeyId、レガシー [Settings] の順に優先適用します。
+ * [LayerBinding] セクションからレイヤー配列バインディングを読み込み、未指定時は既定値（default_bindings）を適用します。
  * @param {String} [ini_path=""] - INIファイルのパス
  */
 LoadLayerBindingsFromIni(ini_path := "") {
@@ -2133,11 +2169,9 @@ LoadLayerBindingsFromIni(ini_path := "") {
     default_bindings := [m1_val, m2_val, m3_val, m4_val, [m5_val, m6_val], m7_val, m8_val, m9_val]
     layer_id_to_mod_key_id := default_bindings.Clone()
 
-    ; 各レイヤーが明示的にバインド設定されたかを追跡するマップ (layer_id -> true)
-    explicit_bound := Map()
     applied_sections := Map()
 
-    ; 1. 新仕様: [LayerBinding] セクションからの読み込み (最優先)
+    ; 1. [LayerBinding] セクションからの読み込み
     try {
         sec_text := IniRead(ini_path, "LayerBinding")
         for line in StrSplit(sec_text, "`n", "`r") {
@@ -2165,19 +2199,15 @@ LoadLayerBindingsFromIni(ini_path := "") {
                     if (val == "" || val == "0" || val_lower == "none") {
                         ; 明示的な無効化
                         BindLayerToModKey(lay_id, 0)
-                        explicit_bound[lay_id] := true
                     } else {
                         mod_id := ResolveModKeyId(val)
                         if (mod_id is Array || mod_id > 0) {
                             BindLayerToModKey(lay_id, mod_id)
-                            explicit_bound[lay_id] := true
-                            ApplyDynamicLayerSection(lay_id, key, ini_path)
-                            applied_sections[key] := true
+                            ApplyDynamicLayerSection(lay_id, key, ini_path, applied_sections)
                         } else {
                             ; 不正な修飾キーIDの場合の安全なフォールバック
                             fallback_mod := (lay_id <= default_bindings.Length) ? default_bindings[lay_id] : 0
                             BindLayerToModKey(lay_id, fallback_mod)
-                            explicit_bound[lay_id] := true
                         }
                     }
                 }
@@ -2187,49 +2217,12 @@ LoadLayerBindingsFromIni(ini_path := "") {
         ; セクションが存在しない場合は無視
     }
 
-    ; 3. 後方互換性: [Settings] セクションからのレガシー設定読み込み
-    ; 3-A. [Settings] 修飾キー名 -> レイヤー名 (例: space=NAVI_CTRL, noconv=SHORTCUT_CTRL)
-    modifiers := ["space", "noconv", "conv", "tab", "f13", "f14"]
-    for mod_name in modifiers {
-        sec := ReadConfig("Settings", mod_name, "", ini_path)
-        if (sec != "") {
-            lay_id := ResolveLayerId(sec, true)
-            if (lay_id > 0 && !explicit_bound.Has(lay_id)) {
-                mod_id := ResolveModKeyId(mod_name)
-                if (mod_id is Array || mod_id > 0) {
-                    BindLayerToModKey(lay_id, mod_id)
-                    explicit_bound[lay_id] := true
-                    ApplyDynamicLayerSection(lay_id, sec, ini_path)
-                    applied_sections[sec] := true
-                }
-            }
-        }
-    }
-
-    ; 3-B. [Settings] レイヤー名 -> 修飾キー (例: NAVI_CTRL=M1, SYMBOL_NUM=space)
+    ; 2. 定義済みレイヤーで未適用のセクションがあればキー定義を適用
     known_layers := ["NAVI_CTRL", "SYMBOL_NUM", "SYMBOL1", "SYMBOL2", "SELECT", "NUMPAD", "SHIFT", "FUNC"]
     for lay_name in known_layers {
         lay_id := ResolveLayerId(lay_name, false)
-        if (lay_id > 0 && !explicit_bound.Has(lay_id)) {
-            mod_val := ReadConfig("Settings", lay_name, "", ini_path)
-            if (mod_val != "") {
-                mod_id := ResolveModKeyId(mod_val)
-                if (mod_id is Array || mod_id > 0) {
-                    BindLayerToModKey(lay_id, mod_id)
-                    explicit_bound[lay_id] := true
-                    ApplyDynamicLayerSection(lay_id, lay_name, ini_path)
-                    applied_sections[lay_name] := true
-                }
-            }
-        }
-    }
-
-    ; 4. 定義済みレイヤーで未適用のセクションがあればキー定義を適用
-    for lay_name in known_layers {
-        lay_id := ResolveLayerId(lay_name, false)
-        if (lay_id > 0 && !applied_sections.Has(lay_name)) {
-            ApplyDynamicLayerSection(lay_id, lay_name, ini_path)
-            applied_sections[lay_name] := true
+        if (lay_id > 0 && !applied_sections.Has(StrUpper(lay_name))) {
+            ApplyDynamicLayerSection(lay_id, lay_name, ini_path, applied_sections)
         }
     }
 }
@@ -2275,10 +2268,26 @@ SaveLayerBindingsToIni(ini_path := "") {
  * @param {String} section - セクション名
  * @param {String} [ini_path=""] - INIファイルパス
  */
-ApplyDynamicLayerSection(layer_id, section, ini_path := "") {
+ApplyDynamicLayerSection(layer_id, section, ini_path := "", visited := "") {
     if ini_path == "" {
         ini_path := A_ScriptDir . "\config.ini"
     }
+    if !(visited is Map) {
+        visited := Map()
+    }
+    sec_key := StrUpper(Trim(section))
+    if (sec_key == "") {
+        return
+    }
+    if (visited.Has(sec_key)) {
+        if (visited[sec_key] == "visiting") {
+            OutputDebug(Format("[ApplyDynamicLayerSection] Circular BaseLayer reference detected for section '{}'",
+                section))
+        }
+        return
+    }
+    visited[sec_key] := "visiting"
+
     try {
         section_text := IniRead(ini_path, section)
     } catch {
@@ -2286,12 +2295,42 @@ ApplyDynamicLayerSection(layer_id, section, ini_path := "") {
     }
 
     if section_text != "" {
-        ; グリッドレイアウト定義 (L00, L01...) がある場合は ApplyLayerLayoutFromIni を呼ぶ
+        ; 0. BaseLayer 指定があれば継承元レイヤーを先に再帰適用してからコピー (例: BaseLayer=SYMBOL_NUM)
+        for line in StrSplit(section_text, "`n", "`r") {
+            line := Trim(line)
+            if (line == "" || SubStr(line, 1, 1) == ";")
+                continue
+            pos := InStr(line, "=")
+            if pos > 0 {
+                k := StrLower(Trim(SubStr(line, 1, pos - 1)))
+                if (k == "baselayer") {
+                    base_val := Trim(RegExReplace(SubStr(line, pos + 1), "[\t ]+;.*$"))
+                    base_id := ResolveLayerId(base_val, false)
+                    if (base_id > 0) {
+                        base_key := StrUpper(Trim(base_val))
+                        if (!visited.Has(base_key)) {
+                            ApplyDynamicLayerSection(base_id, base_val, ini_path, visited)
+                        } else if (visited[base_key] == "visiting") {
+                            OutputDebug(Format("[ApplyDynamicLayerSection] Circular BaseLayer '{}' -> '{}' skipped",
+                                section, base_val))
+                        }
+                        global LAYOUT_KEYS, LAYOUT_SPECIAL_KEYS
+                        copyLayer(LAYOUT_KEYS, base_id, layer_id)
+                        copyLayer(LAYOUT_SPECIAL_KEYS, base_id, layer_id)
+                    } else {
+                        OutputDebug(Format("[ApplyDynamicLayerSection] Unknown BaseLayer '{}' in section '{}'",
+                            base_val, section))
+                    }
+                }
+            }
+        }
+
+        ; 1. グリッドレイアウト定義 (L00, L01...) がある場合は ApplyLayerLayoutFromIni を呼ぶ
         if InStr(section_text, "L00") || InStr(section_text, "L01") {
             ApplyLayerLayoutFromIni(layer_id, section)
         }
 
-        ; 個別のキー定義（one=..., a=..., m_...=... 等）を適用
+        ; 2. 個別のキー定義（one=..., k1=..., a=... 等）を適用（グリッド定義を上書き）
         for line in StrSplit(section_text, "`n", "`r") {
             line := Trim(line)
             if (line == "" || SubStr(line, 1, 1) == ";")
@@ -2299,31 +2338,43 @@ ApplyDynamicLayerSection(layer_id, section, ini_path := "") {
             pos := InStr(line, "=")
             if pos > 0 {
                 key_name := Trim(SubStr(line, 1, pos - 1))
-                if (StrLower(key_name) == "modkeyid")
+                lower_key := StrLower(key_name)
+                if (lower_key == "modkeyid" || lower_key == "baselayer" || RegExMatch(key_name, "^L0[0-3]$"))
                     continue
-                val := Trim(SubStr(line, pos + 1))
 
-                ; インラインコメントの除去
-                c_pos := InStr(val, Chr(32) . Chr(59))
-                if c_pos == 0 {
-                    c_pos := InStr(val, "`t;")
-                }
-                if c_pos > 0 {
-                    val := SubStr(val, 1, c_pos - 1)
-                }
-                val := Trim(val)
+                val := Trim(SubStr(line, pos + 1))
+                val := Trim(RegExReplace(val, "[\t ]+;.*$"))
+                if (val == "")
+                    continue
 
                 val := ResolveKeyText(val)
-                if val != "" {
-                    key_entry := EntryName(key_name)
-                    key_obj := GetKeyObjByName(key_entry)
+                if (val != "") {
+                    key_obj := false
+                    try {
+                        key_entry := EntryName(key_name)
+                        key_obj := GetKeyObjByName(key_entry)
+                        if (!key_obj) {
+                            ; k1..k0 等の直接名や未正規化名へのフォールバック
+                            if RegExMatch(lower_key, "^k([0-9])$", &km) {
+                                key_obj := GetKeyObjByName(EntryName(km[1]))
+                            } else {
+                                key_obj := GetKeyObjByName(lower_key)
+                            }
+                        }
+                    } catch {
+                        key_obj := false
+                    }
                     if key_obj {
                         key_obj.SetLayerKey(-1, layer_id, val)
+                    } else {
+                        OutputDebug(Format("[ApplyDynamicLayerSection] Failed to resolve key '{}' in section '{}'",
+                            key_name, section))
                     }
                 }
             }
         }
     }
+    visited[sec_key] := "done"
 }
 
 /**
@@ -2371,14 +2422,16 @@ ApplyLayerLayoutFromIni(layer_id, section) {
 
     for i, keyObj in LAYOUT_KEYS {
         name := EntryName(QWERTY_CHARS[i])
-
-        ;layout_map[name]が"
-        keyObj.SetLayerKey(-1, layer_id, layout_map.Get(name, ""))
+        if layout_map.Has(name) {
+            keyObj.SetLayerKey(-1, layer_id, layout_map[name])
+        }
     }
 
     for i, keyObj in LAYOUT_SPECIAL_KEYS {
         name := EntryName(LAYOUT_SPECIAL_NAMES[i])
-        keyObj.SetLayerKey(-1, layer_id, layout_map.Get(name, ""))
+        if layout_map.Has(name) {
+            keyObj.SetLayerKey(-1, layer_id, layout_map[name])
+        }
     }
 
 }
@@ -2400,6 +2453,8 @@ copyLayer(layout_keys, src, dst) {
  * @param {Integer} [ime_mode=-1] - 設定するIME ON時の動作モード（省略時は通常モードと同値）
  */
 SetLKeyMode(layout_keys, mode, ime_mode := -1) {
+    mode := IsInteger(mode) ? Integer(mode) : -1
+    ime_mode := IsInteger(ime_mode) ? Integer(ime_mode) : -1
     for i, keyObj in layout_keys {
         keyObj.SetMode(mode, ime_mode)
     }
@@ -2412,14 +2467,29 @@ SetLKeyMode(layout_keys, mode, ime_mode := -1) {
  * @returns {String} 結合されたレイアウト文字列
  */
 ReadLayoutTextFromIni(section, prefix) {
-    layout := ReadConfig(section, prefix . "00", "")
-    loop LAYOUT_KEYS.Length - 1 {
-        str := ReadConfig(section, prefix . Format("{:02d}", A_Index), "")
-        if str == ""
-            break
-        layout .= " " . str
+    ; L00(13キー), L01(12キー), L02(12キー), L03(11キー) の各行を位置ズレなく結合する
+    row_sizes := [13, 12, 12, 11]
+    rows := []
+    has_any := false
+    loop 4 {
+        idx := A_Index - 1
+        str := ReadConfig(section, prefix . Format("{:02d}", idx), "")
+        if (str != "") {
+            has_any := true
+            rows.Push(str)
+        } else {
+            ; 空行の場合は該当段のキー数分のプレースホルダ（__EMPTY__）で位置を保持
+            empty_row := ""
+            loop row_sizes[A_Index] {
+                empty_row .= (A_Index > 1 ? " " : "") . "__EMPTY__"
+            }
+            rows.Push(empty_row)
+        }
     }
-    return layout
+    if (!has_any) {
+        return ""
+    }
+    return StrJoin(" ", rows)
 }
 
 /**
@@ -2498,7 +2568,8 @@ GetCaretPosition(target_hwnd := 0) {
                 IID_IUIAutomationTextPattern)
 
             p_raw := 0
-            if DllCall("ole32\CoCreateInstance", "Ptr", clsid_uia, "Ptr", 0, "UInt", 1, "Ptr", iid_uia, "Ptr*", &p_raw,
+            if DllCall("ole32\CoCreateInstance", "Ptr", clsid_uia, "Ptr", 0, "UInt", 1, "Ptr", iid_uia, "Ptr*", &
+                p_raw,
                 "Int") == 0 {
                 p_uia := p_raw
             }
@@ -2524,7 +2595,8 @@ GetCaretPosition(target_hwnd := 0) {
                 ; (B) TextPattern (10014) -> GetSelection (5)
                 if !p_range {
                     p_pattern := 0
-                    if (ComCall(14, p_focused, "Int", 10014, "Ptr", IID_IUIAutomationTextPattern, "Ptr*", &p_pattern) ==
+                    if (ComCall(14, p_focused, "Int", 10014, "Ptr", IID_IUIAutomationTextPattern, "Ptr*", &
+                        p_pattern) ==
                     0 && p_pattern) {
                         p_ranges := 0
                         if (ComCall(5, p_pattern, "Ptr*", &p_ranges) == 0 && p_ranges) {
@@ -2722,8 +2794,8 @@ class IMEIndicator {
         MouseGetPos(&mx, &my)
 
         static dpi_scale := A_ScreenDPI
-        static offset_x := Round(dpi_scale * this.caret_offset_x / 960 * 8)
-        static offset_y := Round(dpi_scale * this.caret_offset_y / 960 * 8)
+        static offset_x := Round(dpi_scale * this.mouse_offset_x / 960 * 8)
+        static offset_y := Round(dpi_scale * this.mouse_offset_y / 960 * 8)
 
         if (mx = last_x && my = last_y) {
             if ime_state_value > 0 {
@@ -2733,7 +2805,8 @@ class IMEIndicator {
                     } else {
                         this.mouse_gui.BackColor := this.color_japanese ; 日本語 (IME ON / 強制ON) -> Red
                     }
-                    this.mouse_gui.Show("x" (mx + offset_x) " y" (my + offset_y) " w" this.mouse_dot_size " h" this.mouse_dot_size " NoActivate"
+                    this.mouse_gui.Show("x" (mx + offset_x) " y" (my + offset_y) " w" this.mouse_dot_size " h" this
+                    .mouse_dot_size " NoActivate"
                     )
                 }
             } else {
@@ -2755,7 +2828,8 @@ class IMEIndicator {
 
     static Update(ime_state_value := "") {
         if (ime_state_value == "") {
-            ime_state_value := (IsSet(ImeState) && HasMethod(ImeState, "GetStatus")) ? ImeState.GetStatus() : (ImeState
+            ime_state_value := (IsSet(ImeState) && HasMethod(ImeState, "GetStatus")) ? ImeState.GetStatus() : (
+                ImeState
                 .IsOn() ? (ImeState.force_ime_on ? 2 : 1) : 3)
         }
         IMEIndicator.UpdateCaret(ime_state_value)
@@ -2787,21 +2861,15 @@ class IMEIndicator {
      */
     static LoadConfig() {
         try {
-            this.ime_indicator_mode := ReadConfig("Settings", "ImeIndicatorMode", "")
-            ; if (mode_val != "") {
-            ;     this.ime_indicator_mode := Integer(mode_val)
-            ; } else {
-            ;     enabled_val := ReadConfig("Settings", "ImeIndicatorEnabled", "1")
-            ;     this.ime_indicator_mode := (enabled_val == "1") ? 3 : 0
-            ; }
+            this.ime_indicator_mode := ReadConfigInt("Settings", "ImeIndicatorMode", 3)
             this.color_japanese := ReadConfig("Settings", "ColorJapanese", this.color_japanese)
             this.color_english := ReadConfig("Settings", "ColorEnglish", this.color_english)
-            this.caret_dot_size := ReadConfig("Settings", "CaretDotSize", this.caret_dot_size)
-            this.caret_offset_x := ReadConfig("Settings", "CaretOffsetX", this.caret_offset_x)
-            this.caret_offset_y := ReadConfig("Settings", "CaretOffsetY", this.caret_offset_y)
-            this.mouse_dot_size := ReadConfig("Settings", "MouseDotSize", this.mouse_dot_size)
-            this.mouse_offset_x := ReadConfig("Settings", "MouseOffsetX", this.mouse_offset_x)
-            this.mouse_offset_y := ReadConfig("Settings", "MouseOffsetY", this.mouse_offset_y)
+            this.caret_dot_size := ReadConfigInt("Settings", "CaretDotSize", this.caret_dot_size)
+            this.caret_offset_x := ReadConfigInt("Settings", "CaretOffsetX", this.caret_offset_x)
+            this.caret_offset_y := ReadConfigInt("Settings", "CaretOffsetY", this.caret_offset_y)
+            this.mouse_dot_size := ReadConfigInt("Settings", "MouseDotSize", this.mouse_dot_size)
+            this.mouse_offset_x := ReadConfigInt("Settings", "MouseOffsetX", this.mouse_offset_x)
+            this.mouse_offset_y := ReadConfigInt("Settings", "MouseOffsetY", this.mouse_offset_y)
         } catch {
             this.ime_indicator_mode := 3
         }

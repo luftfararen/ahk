@@ -3,6 +3,176 @@
 All notable changes to this project will be documented in this file.
 The format is maintained in English with comprehensive technical details.
 
+## [2026-12-27] - Refactor Preset/Handler Hotkey Registration and Fix Indicator Config Loading
+
+### Overview
+
+- **Category**: Refactoring / Bug Fix
+- **Affected Files**: `src/Preset.ahk`, `src/Utils.ahk`, `src/Handler.ahk`, `src/TrickBox.ahk`
+- **Summary**: Fixed `IMEIndicator.LoadConfig()` numeric config parsing, `IMEIndicator.UpdateMouse()` offset references, `TypeAnalyzer.ToggleLogging()` OSD typo, and `ChangeFMIX15_FMIX15R_Layout()` `ResetIME()`. Deduplicated `InitModLayer()` function key bindings via `SetFunctionKeys()`, removed `InitModLayer()` from preset layout switchers, and converted `Handler.ahk` physical key remaps and number hotkeys into loop-based registrations.
+
+### Technical Changes
+
+- **`src/Preset.ahk`**:
+  - Added `ResetIME()` to `ChangeFMIX15_FMIX15R_Layout()` and removed `InitModLayer()` from all `ChangeXXXX_Layout()` switchers.
+  - Extracted `SetFunctionKeys(mode, layer_id)` helper to deduplicate `B_F1`–`B_F12` bindings across `L_NAVI_CTRL`, `L_SYMBOL_NUM`, `L_SHIFT`, and `L_FUNC`.
+- **`src/Utils.ahk`**:
+  - Updated `IMEIndicator.LoadConfig()` to use `ReadConfigInt()` for `ImeIndicatorMode`, dot sizes, and offsets.
+  - Fixed `IMEIndicator.UpdateMouse()` to reference `this.mouse_offset_x` / `this.mouse_offset_y`.
+  - Fixed `TypeAnalyzer.ToggleLogging()` OSD text from `"TypeAnalyzer:TypeAnalyzer "` to `"TypeAnalyzer: "`.
+- **`src/Handler.ahk`**:
+  - Replaced repeated `^#1`..`^#0` and `#1`..`#9` hotkeys with `RegisterNaviCtrlNumberHotkeys()`.
+  - Replaced 60+ physical key `*<key>:: obj.Down()` / `*<key> up:: obj.Up()` bindings with `RegisterRemapHotkeys()` using `.Bind(obj)` to safely capture loop targets.
+- **`src/TrickBox.ahk`**:
+  - Included accompanying updates in working tree.
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate src\TrickBox.ahk src\Utils.ahk src\Preset.ahk src\Handler.ahk` (exit code 0).
+
+### Suggested Commit Message
+
+```text
+refactor: deduplicate Preset/Handler hotkeys and fix indicator config bugs
+
+- Use ReadConfigInt() in IMEIndicator.LoadConfig() and fix UpdateMouse() offsets
+- Fix TypeAnalyzer.ToggleLogging() OSD typo and add ResetIME() to FMIX15
+- Extract SetFunctionKeys() in Preset.ahk and remove InitModLayer() from presets
+- Loopify remap and number hotkeys in Handler.ahk via RegisterRemapHotkeys()
+```
+
+## [2026-12-27] - Fix INI Layer Grid Alignment and Recursive BaseLayer Resolution
+
+### Overview
+
+- **Category**: Bug Fix / Refactoring
+- **Affected Files**: `src/Utils.ahk`, `src/config_sample.ini`, `misc/config.ini`, `readme.adoc`
+- **Summary**: Fixed row-by-row grid alignment in `ReadLayoutTextFromIni()` when `L00` is empty, preserved inherited/existing layer mappings in `ApplyLayerLayoutFromIni()`, added `LAYOUT_SPECIAL_KEYS` copying for `BaseLayer`, and implemented recursive `BaseLayer` dependency resolution with circular reference guards in `ApplyDynamicLayerSection()` / `LoadLayerBindingsFromIni()`.
+
+### Technical Changes
+
+- **`src/Utils.ahk`**:
+  - `ReadLayoutTextFromIni()` & `MakeLayoutMap()`: Padded empty `L00`–`L03` rows with `__EMPTY__` placeholders based on row sizes (13/12/12/11) so `L01`–`L03` do not shift into `L00`.
+  - `ApplyLayerLayoutFromIni()`: Only calls `SetLayerKey()` when `layout_map.Has(name)` to preserve `BaseLayer`-inherited or default mappings.
+  - `ApplyDynamicLayerSection()`: Added `visited` map (case-normalized section keys) to recursively apply `BaseLayer` dependencies before `copyLayer()` (including `LAYOUT_SPECIAL_KEYS`) and guard against circular references with `OutputDebug` logging.
+  - `LoadLayerBindingsFromIni()`: Shared `applied_sections` as the `visited` map with `ApplyDynamicLayerSection()` to prevent duplicate overrides.
+- **`src/config_sample.ini`, `misc/config.ini`, `readme.adoc`**:
+  - Updated sample INI configurations and documentation.
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate src\Utils.ahk src\TrickBox.ahk src\Preset.ahk` (exit code 0).
+- Executed `test/test_hold_mode.ahk` (all assertions passed, exit code 0).
+
+### Suggested Commit Message
+
+```text
+fix(ini): fix layer grid alignment and recursive BaseLayer resolution
+
+- Preserve row positions in ReadLayoutTextFromIni() when L00..L03 rows are empty
+- Skip unset keys in ApplyLayerLayoutFromIni() to protect inherited layers
+- Add recursive BaseLayer resolution with visited/circular guard in ApplyDynamicLayerSection()
+- Copy LAYOUT_SPECIAL_KEYS alongside LAYOUT_KEYS during BaseLayer inheritance
+- Update config_sample.ini, misc/config.ini, and readme.adoc
+```
+
+## [2026-12-26] - Remove Legacy [Settings] LayerBinding Fallback
+
+### Overview
+
+- **Category**: Refactoring / Cleanup
+- **Affected Files**: `src/Utils.ahk`, `readme.adoc`
+- **Summary**: Removed legacy `[Settings]`-based layer binding fallbacks from `LoadLayerBindingsFromIni()` in `src/Utils.ahk` so that layer bindings are resolved exclusively from `[LayerBinding]` and `default_bindings`, and updated `readme.adoc` accordingly.
+
+### Technical Changes
+
+- **`src/Utils.ahk`**:
+  - `LoadLayerBindingsFromIni()`: Removed `[Settings]` modifier-to-layer and layer-to-modifier fallback loops and `explicit_bound` tracking. Retained `default_bindings` fallback, `[LayerBinding]` explicit disable (`0`/`none`/empty), and `ApplyDynamicLayerSection()` application for unapplied known layers.
+- **`readme.adoc`**:
+  - Removed legacy `[Settings]` layer binding documentation and updated `[LayerBinding]` description.
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate src\Utils.ahk src\TrickBox.ahk src\Preset.ahk` (exit code 0).
+- Executed `test/test_hold_mode.ahk` (all assertions passed, exit code 0).
+
+### Suggested Commit Message
+
+```text
+refactor(ini): remove legacy [Settings] LayerBinding fallback
+
+- Remove [Settings] modifier/layer binding loops from LoadLayerBindingsFromIni()
+- Keep default_bindings fallback, [LayerBinding] disable handling, and ApplyDynamicLayerSection()
+- Update readme.adoc to reflect current [LayerBinding] specification
+```
+
+## [2026-12-25] - Fix INI Combination Loading, Key Resolution, and Mixed Brace Action Parsing
+
+### Overview
+
+- **Category**: Bug Fix / Refactoring
+- **Affected Files**: `src/Utils.ahk`, `src/TrickBox.ahk`, `test/test_hold_mode.ahk`, `misc/config.ini`
+- **Summary**: Fixed `ver=2` INI combination (`m_`) loading so actions containing mixed control keys and text (e.g. `{BS}ta`) are preserved, prevented `ReadEachLayoutFromIni` from misreading `m_` combinations into `layout_map`, ensured `SetLKeyMode()` runs after `KeyLayout.StoreFromMap()`, and improved `GetKeyObjByLogicalName()` and inline comment stripping in `ApplyCombinationsFromIni()`.
+
+### Technical Changes
+
+- **`src/Utils.ahk`**:
+  - `ResolveKeyText_Single()` & `BuildSendText()`: Added `RegExMatch(..., "\{[^{}]+\}")` guard to preserve mixed brace/text actions like `{BS}ta`.
+  - `GetKeyObjByLogicalName()`: Added case-insensitive `EntryName` / `DispStr` matching with empty/`{none}` skip and `try` protection.
+  - `ApplyLayoutFromIni2()`: Moved `SetLKeyMode()` after `KeyLayout.StoreFromMap()` so INI `Mode=` settings and subsequent `ApplyCombinationsFromIni()` registrations are not overwritten.
+  - `ApplyCombinationsFromIni()`: Stripped trailing inline comments (`[\t ]+;.*$`) from values and added `OutputDebug` logging for combination registration/resolution.
+- **`src/TrickBox.ahk`**:
+  - `ReadEachLayoutFromIni()`: Removed `ReadLayerKey(..., "m_", ...)` call so `m_` combination definitions are handled exclusively by `ApplyCombinationsFromIni()`.
+- **`test/test_hold_mode.ahk`**:
+  - Added unit tests for `{BS}ta` preservation and `RegistIMECombination` overriding `Mode=0`.
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate src\Utils.ahk src\TrickBox.ahk` (exit code 0).
+- Executed `test/test_hold_mode.ahk` (all assertions passed, exit code 0).
+
+### Suggested Commit Message
+
+```text
+fix(ini): fix INI combination loading, key resolution, and {BS}ta parsing
+
+- Preserve mixed brace/text actions like {BS}ta in ResolveKeyText_Single/BuildSendText
+- Remove m_ prefix reading from ReadEachLayoutFromIni in TrickBox.ahk
+- Move SetLKeyMode() after KeyLayout.StoreFromMap() in ApplyLayoutFromIni2()
+- Strip inline comments and add OutputDebug logging in ApplyCombinationsFromIni()
+- Harden GetKeyObjByLogicalName() and add regression tests in test_hold_mode.ahk
+```
+
+## [2026-12-25] - Map Shifted Backslash Key to Underscore in RKey
+
+### Overview
+
+- **Category**: Bug Fix / Key Mapping
+- **Affected Files**: `src/TrickBox.ahk`, `src/Utils.ahk`, `misc/config.ini`
+- **Summary**: Updated `RKey.SetKey()` and `RKey.SetImeKey()` in `src/TrickBox.ahk` so that when `key` / `ime_key` is `"\"` and no explicit shift key is provided, the shifted output defaults to `"_"`.
+
+### Technical Changes
+
+- **`src/TrickBox.ahk`**:
+  - `RKey.SetKey(key, shift_key := "")`: Set `this.shift_key_text := "_"` when `shift_key == ""` and `key == "\"`.
+  - `RKey.SetImeKey(ime_key := "", shift_ime_key := "")`: Set `this.shift_ime_key_text := "_"` when `shift_ime_key == ""` and `ime_key == "\"`.
+- **`src/Utils.ahk`, `misc/config.ini`**:
+  - Included accompanying updates in working tree.
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate src\TrickBox.ahk src\Utils.ahk` (exit code 0).
+
+### Suggested Commit Message
+
+```text
+fix(key): map shifted backslash (\) to underscore (_) in RKey.SetKey/SetImeKey
+
+- Set shift_key_text to '_' when key == '\' and shift_key == '' in RKey.SetKey
+- Set shift_ime_key_text to '_' when ime_key == '\' and shift_ime_key == '' in RKey.SetImeKey
+- Include updates in Utils.ahk and misc/config.ini
+```
+
 ## [2026-12-20] - Add ShowLayoutList OSD Helper and Update Sample Config
 
 ### Overview

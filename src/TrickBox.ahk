@@ -627,6 +627,8 @@ class RKey {
         this.key_text := BuildSendText(key)
         if (shift_key == "" && key == "¥") {
             this.shift_key_text := "|"
+        } else if (shift_key == "" && key == "\") {
+            this.shift_key_text := "_"
         } else {
             this.shift_key_text := shift_key == "" ? BuildSendText(key, "+") : BuildSendText(shift_key)
         }
@@ -646,6 +648,8 @@ class RKey {
             this.ime_key_text := BuildSendText(ime_key)
             if (shift_ime_key == "" && ime_key == "¥") {
                 this.shift_ime_key_text := "|"
+            } else if (shift_ime_key == "" && ime_key == "\") {
+                this.shift_ime_key_text := "_"
             } else {
                 this.shift_ime_key_text := shift_ime_key = "" ? BuildSendText(ime_key, "+") : BuildSendText(
                     shift_ime_key)
@@ -2107,21 +2111,13 @@ LoadLayoutFromIni(index) {
             return
         }
     }
-    ver := ReadConfig(index, "ver", "1")
+    ver := ReadConfig(index, "ver", "2")
     success := false
     if ver = "1" {
         if ApplyLayoutFromIni(index)
             success := true
     } else if ver = "2" {
         if ApplyLayoutFromIni2(index) {
-            InitModLayer()
-            ApplyLayerLayoutFromIni(L_NAVI_CTRL, "NAVI_CTRL")
-            ApplyLayerLayoutFromIni(L_SYMBOL_NUM, "SYMBOL_NUM")
-            ApplyLayerLayoutFromIni(L_SYMBOL1, "SYMBOL1")
-            ApplyLayerLayoutFromIni(L_SYMBOL2, "SYMBOL2")
-            ApplyLayerLayoutFromIni(L_SELECT, "SELECT")
-            ApplyLayerLayoutFromIni(L_NUMPAD, "NUMPAD")
-            ApplyLayerLayoutFromIni(L_FUNC, "FUNC")
             success := true
         }
     }
@@ -2142,7 +2138,7 @@ ApplyLayoutFromIni(index) {
     if name = ""
         return false
     layout := ReadConfig(index, "Layout", "")
-    num := ReadConfig(index, "Num", "1234567890-^\") L
+    num := ReadConfig(index, "Num", "1234567890-^\")
     shift_layout := ReadConfig(index, "ShiftLayout", "")
     shift_num := ReadConfig(index, "ShiftNum", "")
 
@@ -2185,17 +2181,6 @@ ReadEachLayoutFromIni(layout_map, section, prefix := "", ini_path := "") {
     for i, c in LAYOUT_SPECIAL_NAMES {
         ini_map_loader.Set(c)
     }
-
-    ; m_から始まるキー名の読み込み
-    try {
-        config_path := A_ScriptDir . "\config.ini"
-        section_text := GetIniSection(config_path, section)
-    } catch {
-        section_text := ""
-    }
-
-    ; レイアウトの定義は、m_プレフィクスのキーで設定
-    ReadLayerKey(layout_map, section_text, "m_", ini_path)
 }
 
 /**
@@ -2310,7 +2295,7 @@ Init() {
     global layer_id_to_mod_key_id
     layer_id_to_mod_key_id := [M1, M2, M3, M4, [M5, M6], M7, M8, M9]
 
-    InitModLayer()
+    InitModLayer(true)
 
     ; 6. レイアウト設定
     LoadLayoutConfig() ; LKey.LoadConfig(), Layes..LoadConfig(),

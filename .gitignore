@@ -10,3 +10,4 @@ test/*.txt
 test/*.ini
 src/config.ini
 todo.txt
+misc/bak/*
