@@ -270,8 +270,8 @@ InitModLayer(force := false) {
     yen.SetLayerKey(mode, L_NAVI_CTRL, "^+{sc07D}")
 
     SetLayerKeys(LAYOUT_30_KEYS, mode, L_NAVI_CTRL, [
-        "", "", "", "", "", B_UNDO, B_BS, B_UP, B_PGUP, B_PGDN,
-        "{Blind}^a", "", "", "", "", B_HOME, B_LEFT, B_DOWN, B_RIGHT, "+{Enter}",
+        "#!{Space}", "", "{Esc}", "{Blind}+{F3}", "", B_UNDO, B_BS, B_UP, B_PGUP, B_PGDN,
+        "{Blind}^a", "{Blind}^s", "{Blind}^{Space}", "", "", B_HOME, B_LEFT, B_DOWN, B_RIGHT, "+{Enter}",
         B_UNDO, B_CUT, B_COPY, B_PASTE, B_UNDO, B_END, B_DEL, B_CLEFT, B_CRIGHT, "^+{sc07D}"])
 
     at.SetLayerKey(mode, L_NAVI_CTRL, B_CHOME)
