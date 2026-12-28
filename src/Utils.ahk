@@ -277,11 +277,16 @@ g_freq := QueryFrequency()
  * 高分解能タイマーによる現在時刻を取得します (単位: ミリ秒)。
  * @returns {Float} 経過ミリ秒
  */
-HighPrecisionTimer() {
+HighPrecisionTimerMS() {
     global g_freq
     counter := 0
     DllCall("QueryPerformanceCounter", "Int64*", &counter)
-    return (counter / g_freq) * 1000 ; ミリ秒単位に変換して返す
+    return counter * 1000 / g_freq ; ミリ秒単位に変換して返す
+}
+
+MsToQpc(ms) {
+    global g_freq
+    return Round(ms * g_freq / 1000)
 }
 
 /**
@@ -298,11 +303,11 @@ Wait(t) {
  * @param {Integer} t - 待機時間 (ms)
  */
 SleepHighPrecision(t) {
-    start_qpc := HighPrecisionTimer()
+    start_ms := HighPrecisionTimerMS()
 
     ; 【フェーズ1：大きく休む（2ms以上の隙間があるとき）】
     ; ターゲットの2ms手前までは、正確になった Wait() でCPUを完全に寝かせる
-    while ((rem := t - (HighPrecisionTimer() - start_qpc)) > 2) {
+    while ((rem := t - (HighPrecisionTimerMS() - start_ms)) > 2) {
         ; 残り時間に応じた可変ウェイト（最大でも5msに抑えてキー入力を逃さない）
         wait_time := (rem > 5) ? 5 : 1
         Wait(wait_time)
@@ -312,7 +317,7 @@ SleepHighPrecision(t) {
     ; 【フェーズ2：ミリ秒未満の極小の隙間を埋める】
     ; 残り2ms未満になったら、Waitを使うと行き過ぎる可能性があるので、
     ; Sleep(0) または SwitchToThread で他のプロセスに優しく譲りつつ、QPCで超高精度に時間を合わせる
-    while (HighPrecisionTimer() - start_qpc < t) {
+    while (HighPrecisionTimerMS() - start_ms < t) {
         ; Sleep(0) または DllCall("SwitchToThread") は、
         ; タイマー解像度に関係なく、1タイムスライス（数マイクロ秒）だけタスクを譲る
         DllCall("SwitchToThread")

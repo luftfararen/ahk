@@ -232,7 +232,7 @@ InitModLayer(force := false) {
         return
     }
     g_mod_layer_initialized := true
-    start_qpc := HighPrecisionTimer()
+    start_qpc := HighPrecisionTimerMS()
 
     global LAYOUT_30_KEYS
     global k1, k2, k3, k4, k5, k6, k7, k8, k9, k0, minus, hat, yen

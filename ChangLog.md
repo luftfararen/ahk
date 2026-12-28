@@ -3,6 +3,41 @@
 All notable changes to this project will be documented in this file.
 The format is maintained in English with comprehensive technical details.
 
+## [2026-12-28] - Unify Timing and Hold Threshold Comparisons to QPC Counts
+
+### Overview
+
+- **Category**: Refactoring / Bug Fix
+- **Affected Files**: `src/TrickBox.ahk`, `src/Utils.ahk`, `src/Preset.ahk`, `test/test_hold_mode.ahk`
+- **Summary**: Unified all key press timestamps, hold threshold checks, and chord evaluations (`LKey` and `Layers`) to raw QPC counts (`QueryCounter()` / `MsToQpc()`), eliminating mixed `HighPrecisionTimerMS()` float comparisons. Updated `test_hold_mode.ahk` to use `QueryCounter()` and `MsToQpc()`.
+
+### Technical Changes
+
+- **`src/Utils.ahk`**:
+  - `MsToQpc(ms)`: Rounded result with `Round(ms * g_freq / 1000)` to return integer QPC counts.
+  - `SleepHighPrecision(t)`: Renamed `start_qpc` to `start_ms` to accurately reflect its millisecond unit.
+- **`src/TrickBox.ahk`**:
+  - `LKey.Down()`, `LKey.Up()`, `LKey.OnHoldTimeout()`: Switched `pressed_time_qpc` assignment and elapsed time comparisons to `QueryCounter()` and `MsToQpc(LKey.hold_th)`, converting back to ms only for `SetTimer` rescheduling.
+  - `Layers._WaitForHold()`, `Layers._EvaluateChord()`, `Layers.SendLayerKey()`: Unified all timing parameters (`t_qpc`, `x_qpc`, `b_qpc`, `hold_th_qpc`) to QPC counts, avoiding ms↔QPC round-trip conversions.
+- **`test/test_hold_mode.ahk`**:
+  - Replaced legacy `HighPrecisionTimer()` calls with `QueryCounter()` and `MsToQpc()`.
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate src\TrickBox.ahk src\Utils.ahk test\test_hold_mode.ahk` (exit code 0).
+- Executed `test/test_hold_mode.ahk` (all assertions passed, exit code 0).
+
+### Suggested Commit Message
+
+```text
+refactor(timing): unify LKey and Layers timing comparisons to QPC counts
+
+- Round MsToQpc() output and rename SleepHighPrecision() var to start_ms in Utils.ahk
+- Use QueryCounter() and MsToQpc() in LKey.Down/Up/OnHoldTimeout in TrickBox.ahk
+- Unify Layers._WaitForHold/_EvaluateChord/SendLayerKey to QPC count units
+- Update test_hold_mode.ahk from HighPrecisionTimer() to QueryCounter()/MsToQpc()
+```
+
 ## [2026-12-27] - Refactor Preset/Handler Hotkey Registration and Fix Indicator Config Loading
 
 ### Overview

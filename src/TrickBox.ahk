@@ -1204,7 +1204,7 @@ class LKey extends RKey {
 
         Critical
         this.interrupted := false
-        this.pressed_time_qpc := HighPrecisionTimer()
+        this.pressed_time_qpc := QueryCounter()
         this.down_ime_state := ime_state
         this.down_hwnd := WinExist("A")
         this.session_id++
@@ -1245,7 +1245,8 @@ class LKey extends RKey {
             return
         }
 
-        duration := (this.pressed_time_qpc > 0) ? (HighPrecisionTimer() - this.pressed_time_qpc) : 0
+        elapsed_qpc := (this.pressed_time_qpc > 0) ? (QueryCounter() - this.pressed_time_qpc) : 0
+        hold_th_qpc := MsToQpc(LKey.hold_th)
         saved_state := this.state
         saved_interrupted := this.interrupted
         saved_scaw := this.saved_scaw
@@ -1257,12 +1258,12 @@ class LKey extends RKey {
 
         ; モード3 / モード13（短押し：Up時に送信、長押し：修飾キー化）のリリース処理
         if (hold_mode == 3 || hold_mode == 13) {
-            if (saved_state == LKey.st_pressing && !saved_interrupted && duration < LKey.hold_th) {
+            if (saved_state == LKey.st_pressing && !saved_interrupted && elapsed_qpc < hold_th_qpc) {
                 SendAndLog("{Blind}" . saved_scaw . this.key_text)
             }
         } else if (hold_mode == 5) {
             ; モード5：短押し（単独Up時）に通常キーを送信（押下開始時の IME 状態を維持）
-            if (saved_state == LKey.st_pressing && !saved_interrupted && duration < LKey.hold_th) {
+            if (saved_state == LKey.st_pressing && !saved_interrupted && elapsed_qpc < hold_th_qpc) {
                 this.SendKeyWithShift(saved_down_ime_state)
             }
         }
@@ -1279,8 +1280,9 @@ class LKey extends RKey {
         }
 
         if (this.state == LKey.st_pressing && !this.interrupted) {
-            duration := HighPrecisionTimer() - this.pressed_time_qpc
-            if (duration >= LKey.hold_th) {
+            elapsed_qpc := QueryCounter() - this.pressed_time_qpc
+            hold_th_qpc := MsToQpc(LKey.hold_th)
+            if (elapsed_qpc >= hold_th_qpc) {
                 this.state := LKey.st_processed
                 down_hwnd := this.down_hwnd
                 down_ime_state := this.down_ime_state
@@ -1295,7 +1297,9 @@ class LKey extends RKey {
                     this.SendShiftedKey(true, down_ime_state)
                 }
             } else {
-                remaining := Ceil(LKey.hold_th - duration)
+                global g_freq
+                remaining_ms := ((hold_th_qpc - elapsed_qpc) * 1000.0) / g_freq
+                remaining := Ceil(remaining_ms)
                 SetTimer(this.timer_name, -(remaining > 0 ? remaining : 1))
             }
         }
@@ -1852,58 +1856,91 @@ class Layers {
      * キーリリース、他キーによる割り込み、およびタイムアウトを正確に判定します。
      * @param {LKey} mod_key - 修飾側のキーオブジェクト
      * @param {LKey} key_obj - メイン側のキーオブジェクト
-     * @param {Integer} hold_th - ホールド成立閾値 (ms)
+     * @param {Integer} hold_th_qpc - ホールド成立閾値 (qpc)
      * @returns {Integer} 0: 割り込み中断, 1: mod_key 先行Up, 2: key_obj 先行Up, 3: ホールド成立(時間超過)
      */
-    static _WaitForHold(mod_key, key_obj, hold_th) {
+    ; static _WaitForHold(mod_key, key_obj, hold_th_qpc) {
+    ;     start_time := mod_key.pressed_time_qpc
+    ;     loop {
+    ;         if (mod_key.interrupted || mod_key.state != LKey.st_pressing)
+    ;             return 0
+    ;         if !mod_key.IsPressed()
+    ;             return 1
+    ;         if !key_obj.IsPressed()
+    ;             return 2
+    ;         if (QueryCounter() - start_time >= hold_th_qpc)
+    ;             return 3
+    ;         Sleep(1)
+    ;     }
+    ; }
+
+    static _WaitForHold(mod_key, key_obj, hold_th_qpc) {
         start_time := mod_key.pressed_time_qpc
-        if (mod_key.interrupted || mod_key.state != LKey.st_pressing)
-            return 0
-        if !mod_key.IsPressed()
-            return 1
-        if !key_obj.IsPressed()
-            return 2
-        if (HighPrecisionTimer() - start_time >= hold_th)
-            return 3
+        deadline_qpc := start_time + hold_th_qpc
+
+        global g_freq
 
         loop {
             if (mod_key.interrupted || mod_key.state != LKey.st_pressing)
                 return 0
+
             if !mod_key.IsPressed()
                 return 1
+
             if !key_obj.IsPressed()
                 return 2
-            if (HighPrecisionTimer() - start_time >= hold_th)
+
+            now_qpc := QueryCounter()
+            rem_qpc := deadline_qpc - now_qpc
+
+            if (rem_qpc <= 0)
                 return 3
-            Sleep(1)
+
+            rem_ms := Ceil(rem_qpc * 1000.0 / g_freq)
+            wait_ms := Min(rem_ms, 50)
+
+            rc := DllCall("MsgWaitForMultipleObjects"
+                , "UInt", 0
+                , "Ptr", 0
+                , "Int", 0
+                , "UInt", wait_ms
+                , "UInt", 0x04FF
+                , "UInt")
+
+            if (rc = 0) {
+                Sleep(-1)
+            } else if (rc = 0xFFFFFFFF) {
+                err := A_LastError
+                throw Error("MsgWaitForMultipleObjects failed. Error: " err)
+            }
         }
     }
 
     /**
      * モード 5〜9 の同時押し（Chord）の成立判定および副作用を処理します。
      * @param {Integer} mode - 長押し動作モード (5〜9)
-     * @param {Number} t_qpc - 修飾キー押下からの経過時間 (ms)
-     * @param {Integer} x - ホールド判定閾値 (ms)
-     * @param {Integer} b - ロールオーバー防止バッファ時間 (ms)
+     * @param {Integer} t_qpc - 修飾キー押下からの経過時間 (qpc)
+     * @param {Integer} x_qpc - ホールド判定閾値 (qpc)
+     * @param {Integer} b_qpc - ロールオーバー防止バッファ時間 (qpc)
      * @param {LKey} mod_key - 先行する修飾側キーオブジェクト
      * @param {LKey} key_obj - 後続のメイン側キーオブジェクト
      * @param {Integer} [ime_state=-1] - 現在のIME状態 (0: OFF, 1: ON, -1: 未指定)
      * @returns {Integer} 1: 修飾成立, 0: 修飾不成立, -1: 処理完了済 (即座に return true)
      */
-    static _EvaluateChord(mode, t_qpc, x, b, mod_key, key_obj, ime_state := -1) {
+    static _EvaluateChord(mode, t_qpc, x_qpc, b_qpc, mod_key, key_obj, ime_state := -1) {
         ; ゾーン 1: 閾値超過 (全モード共通でホールド成立)
-        if (t_qpc >= x)
+        if (t_qpc >= x_qpc)
             return 1
 
-        ; ゾーン 2: 高速ロールオーバー領域 (t < x - b)
+        ; ゾーン 2: 高速ロールオーバー領域 (t_qpc < x_qpc - b_qpc)
         ; ※ モード 6 はバッファなし (全領域で待機)
-        if (mode != 6 && t_qpc < x - b) {
+        if (mode != 6 && t_qpc < x_qpc - b_qpc) {
             if (mode == 9) {
                 ; モード 9 特有: 通常キーを先行送信した上で待機
                 target_hwnd := WinExist("A")
                 current_ime := (ime_state != -1) ? ime_state : (key_obj.down_ime_state == 1 ? 1 : 0)
                 key_obj.SendKeyWithShift(current_ime)
-                res := Layers._WaitForHold(mod_key, key_obj, x)
+                res := Layers._WaitForHold(mod_key, key_obj, x_qpc)
                 if (res == 3) {
                     if (target_hwnd == 0 || WinActive("ahk_id " . target_hwnd)) {
                         pre_text := (current_ime == 1) ? key_obj.ime_key_text : key_obj.key_text
@@ -1926,7 +1963,7 @@ class Layers {
         }
 
         ; ゾーン 3: グレーゾーン待機 (x - b <= t < x)
-        res := Layers._WaitForHold(mod_key, key_obj, x)
+        res := Layers._WaitForHold(mod_key, key_obj, x_qpc)
         is_held := false
 
         if (mode == 8) {
@@ -1978,15 +2015,17 @@ class Layers {
                         mod_hold_mode := (item.mode >= 0) ? item.mode : ((ime_state == 1) ? mod_key.hold_mode_ime_org :
                             mod_key.hold_mode_org)
 
-                        t_qpc := HighPrecisionTimer() - mod_key.pressed_time_qpc
-                        x := (item.hold_th >= 0) ? item.hold_th : Layers.hold_th
-                        b := (item.b_time >= 0) ? item.b_time : ((mod_hold_mode == 8) ? Layers.b_time2 : Layers.b_time
+                        t_qpc := QueryCounter() - mod_key.pressed_time_qpc
+                        x_ms := (item.hold_th >= 0) ? item.hold_th : Layers.hold_th
+                        b_ms := (item.b_time >= 0) ? item.b_time : ((mod_hold_mode == 8) ? Layers.b_time2 : Layers.b_time
                         )
+                        x_qpc := MsToQpc(x_ms)
+                        b_qpc := MsToQpc(b_ms)
 
                         ; 1. 判定エンジンによる同時押し評価
                         chord_result := (mod_hold_mode >= 5 && mod_hold_mode <= 9)
-                            ? Layers._EvaluateChord(mod_hold_mode, t_qpc, x, b, mod_key, key_obj, ime_state)
-                            : (t_qpc >= x ? 1 : 0)
+                            ? Layers._EvaluateChord(mod_hold_mode, t_qpc, x_qpc, b_qpc, mod_key, key_obj, ime_state)
+                            : (t_qpc >= x_qpc ? 1 : 0)
 
                         if (chord_result == -1)
                             return true ; 先行送信済みで処理完了
@@ -2277,7 +2316,7 @@ ShowHelp() {
  */
 Init() {
     g_freq := QueryFrequency()
-    start_qpc := HighPrecisionTimer()
+    start_qpc := HighPrecisionTimerMS()
 
     DllCall("winmm\timeBeginPeriod", "UInt", 1, "UInt")
 
@@ -2314,7 +2353,7 @@ Init() {
     ; 8. タイマーの開始 (初期化完了後に実行)
     SetTimer(TimerEvent, 200)
 
-    end_qpc := HighPrecisionTimer()
+    end_qpc := HighPrecisionTimerMS()
     ShowOSD(Format("{} layout(init:{:.1f}ms)", KeyLayout.current_layout, end_qpc - start_qpc), 5000)
 }
 
