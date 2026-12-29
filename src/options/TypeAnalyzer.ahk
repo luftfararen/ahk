@@ -1,3 +1,5 @@
+g_has_type_analyzer_impl := true
+
 /**
  * タイピングログ（トリグラム頻度、打鍵間隔など）を記録・集計・保存するクラスです。
  */
@@ -11,11 +13,9 @@ class TypeAnalyzerImpl {
         duration12 := 0
         duration13 := 0
     }
-
     static IDLE_TIMEOUT := 3000     ; 3秒以上の打鍵間隔で履歴リセット
     static AUTOSAVE_INTERVAL := 300000 ; 5分ごとに自動保存
     static MAX_DURATION := 1000      ; 1秒以上の打鍵間隔は無効値として扱う
-
     static log_file := A_ScriptDir . "\log.txt"
     static is_logging_enabled := false
     static stats := Map()     ; 段階3: フル辞書 (長期保存用)
@@ -38,7 +38,6 @@ class TypeAnalyzerImpl {
     static pause_time := 0             ; 一時停止開始時刻 (TickCount)
     static skip_count := 0             ; 一時停止中のスキップ回数
     static stroke_count := 0           ; 最大処理時間リセット用打鍵カウンタ
-
     /**
      * 設定ファイル (config.ini) からロギングおよびインジケータ設定を読み込みます。
      */
@@ -56,7 +55,6 @@ class TypeAnalyzerImpl {
             TypeAnalyzer.max_log := 2000
         }
     }
-
     /**
      * 現在のロギング設定を設定ファイル (config.ini) に書き込み保存します。
      */
@@ -67,7 +65,6 @@ class TypeAnalyzerImpl {
         } catch {
         }
     }
-
     /**
      * 高精度パフォーマンスカウンタの周波数を取得します。
      * @returns {Integer} カウンタ周波数 (Hz)
@@ -83,7 +80,6 @@ class TypeAnalyzerImpl {
         this.freq := QueryFrequency()
         return this.freq
     }
-
     /**
      * 直近の打鍵履歴（3文字トリグラム追跡バッファ）をリセットします。
      */
@@ -91,7 +87,6 @@ class TypeAnalyzerImpl {
         this.hist_1 := "", this.hist_2 := "", this.hist_3 := ""
         this.tick_1 := 0, this.tick_2 := 0, this.tick_3 := 0
     }
-
     /**
      * キーロギングの有効/無効を切り替えます。
      */
@@ -100,7 +95,6 @@ class TypeAnalyzerImpl {
         TypeAnalyzer.SaveConfig()
         ShowOSD("TypeAnalyzer: " . (this.is_logging_enabled ? "ON" : "OFF"))
     }
-
     /**
      * ログファイル (log.txt) から打鍵統計情報を読み込み、メモリ上に復元します。
      */
@@ -161,7 +155,6 @@ class TypeAnalyzerImpl {
         } catch {
         }
     }
-
     /**
      * ログ統計の総件数が上限（max_log）を超えた場合、出現頻度を半減・不要キーを削除して圧縮します。
      */
@@ -185,7 +178,6 @@ class TypeAnalyzerImpl {
             }
         }
     }
-
     /**
      * レイアウトを切り替え、それまでのログの統合・圧縮を行います。
      * @param {String} section - 新しいレイアウトセクション名
@@ -195,7 +187,6 @@ class TypeAnalyzerImpl {
         this._Consolidate()
         this._Compaction()
     }
-
     /**
      * 短期バッファ（stats_short）のログデータを解析し、中間辞書（stats_mid）に集計・統合します。
      */
@@ -266,7 +257,6 @@ class TypeAnalyzerImpl {
         this.total_log_time := 0
         this.stats_short_idx := 0
     }
-
     /**
      * 中間辞書からフル辞書へデータを統合（Consolidate）します。
      */
@@ -292,7 +282,6 @@ class TypeAnalyzerImpl {
         }
         this.stats_mid := Map()
     }
-
     /**
      * キーロガーの最大処理時間を更新・リセットして一時的な遅延スパイクから復帰可能にします。
      */
@@ -305,7 +294,6 @@ class TypeAnalyzerImpl {
         this.skip_count := 0
         this.is_warning_shown := false
     }
-
     /**
      * 指定されたアイドル時間に基づき、必要に応じてログデータを自動保存します。
      * @param {Integer} time - アイドル時間 (ms)
@@ -336,7 +324,6 @@ class TypeAnalyzerImpl {
         this._MergeShortTerm()
         Critical("Off")
     }
-
     /**
      * 現在の統計情報をファイルに書き込みます。
      * @param {Boolean} [sync=false] - 同期的に保存するかどうか
@@ -356,7 +343,6 @@ class TypeAnalyzerImpl {
             SetTimer(ObjBindMethod(this, "_SaveAsync"), -1)
         }
     }
-
     /**
      * 統計情報を非同期的にファイルに書き込みます。
      */
@@ -408,7 +394,6 @@ class TypeAnalyzerImpl {
         }
         this.last_save_time := A_TickCount
     }
-
     /**
      * 入力された文字をロガーに記録します。
      * @param {String} char - 記録対象の文字

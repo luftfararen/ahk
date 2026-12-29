@@ -2275,6 +2275,7 @@ ShowHelp() {
  * スクリプト起動時の初期化処理（長押し動作の基本有効化、各レイヤーバインドの設定、設定ファイルやログの読み込み）を行います。
  */
 Init() {
+    global g_freq
     g_freq := QueryFrequency()
     start_qpc := HighPrecisionTimerMS()
 
