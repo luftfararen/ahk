@@ -161,15 +161,6 @@ ChangeFMIX15_FMIX15R_Layout() {
 }
 
 /**
- * FMIX13f配列を英語入力用、湊配列を日本語入力用として変更する。
- */
-ChangeFMIX13f_Minato_Layout() {
-    KeyLayout.Store("FMIX13f-Minato[Built-in]", "qwrfkylup;asdtghneiozxcvbjm,./")
-    ChangeMinatoLayoutImpl()
-    KeyLayout.ShowOSD()
-}
-
-/**
  * TFカスタム配列を英語入力用、湊配列を日本語入力用として変更する。
  */
 ChangeTF_Minato_Layout() {
@@ -232,7 +223,7 @@ InitModLayer(force := false) {
         return
     }
     g_mod_layer_initialized := true
-    start_qpc := HighPrecisionTimer()
+    start_qpc := HighPrecisionTimerMS()
 
     global LAYOUT_30_KEYS
     global k1, k2, k3, k4, k5, k6, k7, k8, k9, k0, minus, hat, yen
@@ -270,8 +261,8 @@ InitModLayer(force := false) {
     yen.SetLayerKey(mode, L_NAVI_CTRL, "^+{sc07D}")
 
     SetLayerKeys(LAYOUT_30_KEYS, mode, L_NAVI_CTRL, [
-        "", "", "", "", "", B_UNDO, B_BS, B_UP, B_PGUP, B_PGDN,
-        "{Blind}^a", "", "", "", "", B_HOME, B_LEFT, B_DOWN, B_RIGHT, "+{Enter}",
+        "#!{Space}", "", "{Esc}", "{Blind}+{F3}", "", B_UNDO, B_BS, B_UP, B_PGUP, B_PGDN,
+        "{Blind}^a", "{Blind}^s", "{Blind}^{Space}", B_TAB, "^f", B_HOME, B_LEFT, B_DOWN, B_RIGHT, "+{Enter}",
         B_UNDO, B_CUT, B_COPY, B_PASTE, B_UNDO, B_END, B_DEL, B_CLEFT, B_CRIGHT, "^+{sc07D}"])
 
     at.SetLayerKey(mode, L_NAVI_CTRL, B_CHOME)
@@ -283,7 +274,6 @@ InitModLayer(force := false) {
 
     ; L_SYMBOL_NUM
     SetFunctionKeys(mode, L_SYMBOL_NUM)
-
     SetLayerKeys(LAYOUT_30_KEYS, mode, L_SYMBOL_NUM, [
         "?", "{Blind}/", B_NMUL, B_NADD, ":=", C_YEN, C_N7, C_N8, C_N9, "+^p",
         "(", ")", "_", "{Blind}-", "=", "=", C_N0, C_N1, C_N2, C_N3,
@@ -293,10 +283,8 @@ InitModLayer(force := false) {
 
     global LAYOUT_KEYS
     copyLayer(LAYOUT_KEYS, L_SYMBOL_NUM, L_SYMBOL1)
-    SetLayerKeys(LAYOUT_30_KEYS, mode, L_SYMBOL1, [
-        "?", "{Blind}/", B_NMUL, B_NADD, ":=", C_YEN, "", "", "", "+^p",
-        "(", ")", "_", "{Blind}-", "=", "=", "", "", "", "",
-        "[", "]", "+[", "+]", C_BACKSLASH, "+3", "", "<", ">", ""])
+    comma.SetLayerKey(mode, L_SYMBOL1, "<")
+    period.SetLayerKey(mode, L_SYMBOL1, ">")
 
     ; L_NUMPAD
     k7.SetLayerKey(mode, L_NUMPAD, C_N7)
@@ -305,12 +293,12 @@ InitModLayer(force := false) {
     k0.SetLayerKey(mode, L_NUMPAD, B_NMUL)
     minus.SetLayerKey(mode, L_NUMPAD, B_NSUB)
     hat.SetLayerKey(mode, L_NUMPAD, C_HAT)
-    yen.SetLayerKey(mode, L_NUMPAD, "\")
+    yen.SetLayerKey(mode, L_NUMPAD, "|")
 
     SetLayerKeys(LAYOUT_30_KEYS, mode, L_NUMPAD, [
         "", "", "", "", "", C_BS, C_N4, C_N5, C_N6, B_NADD,
         "(", ")", "", "-", "=", "=", C_N1, C_N2, C_N3, "",
-        "", "", "", "", "", C_DEL, C_N0, "", "", ""])
+        "", "", "", "", "", C_DEL, C_N0, ",", C_NDOT, B_NDIV])
 
     at.SetLayerKey(mode, L_NUMPAD, B_UP)
     semicolon.SetLayerKey(mode, L_NUMPAD, B_LEFT)
@@ -353,7 +341,6 @@ ChangeLayout(layout_name) {
         case "FMIX12f-13fR[Built-in]": ChangeFMIX12f_FMIX13fR_Layout()
         case "FMIX14-14R[Built-in]": ChangeFMIX14_FMIX14R_Layout()
         case "FMIX15-15R[Built-in]": ChangeFMIX15_FMIX15R_Layout()
-        case "FMIX13f-Minato[Built-in]": ChangeFMIX13f_Minato_Layout()
         case "TF-Minato[Built-in]": ChangeTF_Minato_Layout()
             ;case "TF1-Minato[Built-in]": ChangeTF1_Minato_Layout()
         case "TF2_1-Minato[Built-in]": ChangeTF2_1_Minato_Layout()

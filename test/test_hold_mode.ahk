@@ -299,7 +299,7 @@ Test_Key_Release_Matrix() {
 
     ; ケース7: タイマーとキー解放処理の競合
     test_key := LKey("r", 1)
-    test_key.pressed_time_qpc := HighPrecisionTimer()
+    test_key.pressed_time_qpc := QueryCounter()
     test_key.state := LKey.st_pressing
     test_key.interrupted := false
     ; 早期発火シミュレーション -> 再スケジュールされ、stateはst_pressing維持
@@ -352,17 +352,17 @@ Test_Timer_Reschedule_And_Race() {
     LogMsg("`n--- Test Group 7: Timer Reschedule and Race Prevention ---`n")
 
     test_key := LKey("t", 1) ; mode 1
-    test_key.pressed_time_qpc := HighPrecisionTimer()
+    test_key.pressed_time_qpc := QueryCounter()
     test_key.state := LKey.st_pressing
     test_key.interrupted := false
 
     ; 1. 閾値未満での早期発火 (duration ~ 10ms < 300ms)
-    test_key.pressed_time_qpc := HighPrecisionTimer() - 10
+    test_key.pressed_time_qpc := QueryCounter() - MsToQpc(10)
     test_key.OnHoldTimeout()
     Assert(test_key.state == LKey.st_pressing, "Timer early fire: state remains st_pressing")
 
     ; 2. 閾値到達での発火 (duration >= 300ms)
-    test_key.pressed_time_qpc := HighPrecisionTimer() - (LKey.hold_th + 5)
+    test_key.pressed_time_qpc := QueryCounter() - MsToQpc(LKey.hold_th + 5)
     test_key.OnHoldTimeout()
     Assert(test_key.state == LKey.st_processed, "Timer at threshold: state becomes st_processed")
 
@@ -372,7 +372,7 @@ Test_Timer_Reschedule_And_Race() {
 
     ; 4. Up による競合防止 (Up が先に実行された場合)
     test_key2 := LKey("y", 1)
-    test_key2.pressed_time_qpc := HighPrecisionTimer() - 50
+    test_key2.pressed_time_qpc := QueryCounter() - MsToQpc(50)
     test_key2.state := LKey.st_pressing
     test_key2.Up()
     Assert(test_key2.state == LKey.st_init, "Key Up: state resets to st_init")
@@ -431,7 +431,7 @@ Test_WaitForHold_Interruption_And_SafetyGuard() {
     LogMsg("`n--- Test Group 11: _WaitForHold Interruption & Safety Guard ---`n")
 
     mod_key := LKey("q", 3)
-    mod_key.pressed_time_qpc := HighPrecisionTimer()
+    mod_key.pressed_time_qpc := QueryCounter()
     mod_key.state := LKey.st_pressing
     mod_key.interrupted := false
 
@@ -465,7 +465,7 @@ Test_EvaluateChord_Direct() {
     LogMsg("`n--- Test Group 12: Layers._EvaluateChord Direct Evaluation ---`n")
 
     mod_key := LKey("e", 3)
-    mod_key.pressed_time_qpc := HighPrecisionTimer() - 250
+    mod_key.pressed_time_qpc := QueryCounter() - MsToQpc(250)
     mod_key.state := LKey.st_pressing
 
     main_key := LKey("r", 0)
@@ -503,7 +503,7 @@ Test_LKey_State_Machine_And_Transitions() {
     ; 1. ResetState() による完全初期化
     k := LKey("q", 1)
     k.state := LKey.st_pressing
-    k.pressed_time_qpc := HighPrecisionTimer()
+    k.pressed_time_qpc := QueryCounter()
     k.interrupted := true
     k.saved_scaw := "^!"
     k.down_hwnd := 12345
@@ -520,7 +520,7 @@ Test_LKey_State_Machine_And_Transitions() {
     ; 2. hold_mode == 0 による割り込み通知 (InterruptOthers)
     space_key := LKey("space", 3)
     space_key.state := LKey.st_pressing
-    space_key.pressed_time_qpc := HighPrecisionTimer()
+    space_key.pressed_time_qpc := QueryCounter()
     space_key.interrupted := false
 
     norm_key := LKey("a", 0) ; Mode 0 (通常送信)
@@ -532,7 +532,7 @@ Test_LKey_State_Machine_And_Transitions() {
     ; 3. タイマーセッションID不一致による遅延発火無効化
     t_key := LKey("w", 1)
     t_key.state := LKey.st_pressing
-    t_key.pressed_time_qpc := HighPrecisionTimer() - (LKey.hold_th + 10)
+    t_key.pressed_time_qpc := QueryCounter() - MsToQpc(LKey.hold_th + 10)
     t_key.interrupted := false
     t_key.session_id := 10
     t_key.timer_session_id := 9 ; 古いセッションのタイマー
@@ -547,7 +547,7 @@ Test_LKey_State_Machine_And_Transitions() {
     ; 4. ゴースト押下の自動救済 (CleanupReleasedKeys)
     ghost_key := LKey("e", 5)
     ghost_key.state := LKey.st_processed
-    ghost_key.pressed_time_qpc := HighPrecisionTimer()
+    ghost_key.pressed_time_qpc := QueryCounter()
     LKey.CleanupReleasedKeys()
     Assert(ghost_key.state == LKey.st_init, "CleanupReleasedKeys resets physically unpressed keys to st_init")
     Assert(ghost_key.pressed_time_qpc == 0, "CleanupReleasedKeys clears pressed_time_qpc")
