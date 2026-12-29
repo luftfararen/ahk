@@ -41,6 +41,7 @@ sc079:: ToggleImeState() ; Convert
 #j:: ChangeTF2_1a_Minato_Layout()
 #x:: ChangeTF2_1_Minato_Layout()
 #s:: ChangeSTREAM1_5_Layout()
+#m:: ChangeFMIX13f_Minato_Layout()
 #q:: ChangeQwertyLayout()
 #o:: ChangeOonishiLayout()
 #c:: ChangeColemakLayout()
