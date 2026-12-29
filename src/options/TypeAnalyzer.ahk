@@ -1,7 +1,7 @@
 /**
  * タイピングログ（トリグラム頻度、打鍵間隔など）を記録・集計・保存するクラスです。
  */
-class TypeAnalyzer {
+class TypeAnalyzerImpl {
     /**
      * 各キー配列ログアイテムの統計情報を保持する構造体クラス。
      */
@@ -72,7 +72,7 @@ class TypeAnalyzer {
      * 高精度パフォーマンスカウンタの周波数を取得します。
      * @returns {Integer} カウンタ周波数 (Hz)
      */
-    static GetFreq() {
+    static _GetFreq() {
         if this.freq > 0
             return this.freq
         global g_freq
@@ -249,7 +249,7 @@ class TypeAnalyzer {
 
             seq := this.hist_1 . " " . this.hist_2 . " " . this.hist_3
             if !stats_map.Has(seq)
-                stats_map[seq] := TypeAnalyzer.TAItem()
+                stats_map[seq] := TypeAnalyzerImpl.TAItem()
 
             item := stats_map[seq]
             item.count += 1
@@ -281,7 +281,7 @@ class TypeAnalyzer {
 
             for seq, mid_item in mid_map {
                 if !full_map.Has(seq)
-                    full_map[seq] := TypeAnalyzer.TAItem()
+                    full_map[seq] := TypeAnalyzerImpl.TAItem()
                 full_item := full_map[seq]
 
                 full_item.count += mid_item.count
@@ -420,7 +420,7 @@ class TypeAnalyzer {
             return
 
         ; --- パフォーマンス保護と自動復帰ロジック ---
-        freq := this.GetFreq()
+        freq := this._GetFreq()
         last_ms := freq > 0 ? (this.total_log_time * 1000.0) / freq : 0
 
         if (last_ms > this.MAX_LOG_TIME_MS) {

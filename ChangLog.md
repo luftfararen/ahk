@@ -3,6 +3,28 @@
 All notable changes to this project will be documented in this file.
 The format is maintained in English with comprehensive technical details.
 
+## [2026-12-29] - Update Utils, Preset, and TypeAnalyzer Options
+
+### Overview
+
+- **Category**: Refactoring / Feature Enhancement
+- **Affected Files**: `src/Utils.ahk`, `src/Preset.ahk`, `src/options/TypeAnalyzer.ahk`
+- **Summary**: Updated `src/Utils.ahk`, `src/Preset.ahk`, and `src/options/TypeAnalyzer.ahk` and validated syntax across core AHK modules.
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate src\TrickBox.ahk src\Utils.ahk src\Handler.ahk src\Preset.ahk` (exit code 0).
+
+### Suggested Commit Message
+
+```text
+refactor(core): update Utils.ahk, Preset.ahk, and TypeAnalyzer options
+
+- Update utility functions and helpers in src/Utils.ahk
+- Refine preset definitions in src/Preset.ahk
+- Update src/options/TypeAnalyzer.ahk
+```
+
 ## [2026-12-28] - Unify Timing and Hold Threshold Comparisons to QPC Counts
 
 ### Overview

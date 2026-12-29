@@ -1120,7 +1120,7 @@ ReadLayerKey(layout_map, section_text, prefix, ini_path) {
     }
 }
 
-#Include "options\TypeAnalyzer.ahk"
+#Include *i "options\TypeAnalyzer.ahk"
 
 /**
  * 文字列をUTF-8エンコーディングに基づく16進数（HEX）文字列に変換します。
@@ -2494,3 +2494,99 @@ InitUtils() {
 
     TypeAnalyzer.Load() ;TypeAnalyzer.LoadConfig()
 }
+
+class TypeAnalyzer {
+    /**
+     * 設定ファイル (config.ini) からロギングおよびインジケータ設定を読み込みます。
+     */
+    static LoadConfig() {
+        if IsSet(TypeAnalyzerImpl) {
+            TypeAnalyzerImpl.LoadConfig()
+        }
+    }
+
+    /**
+     * 現在のロギング設定を設定ファイル (config.ini) に書き込み保存します。
+     */
+    static SaveConfig() {
+        if IsSet(TypeAnalyzerImpl) {
+            TypeAnalyzerImpl.SaveConfig()
+        }
+    }
+
+    /**
+     * 直近の打鍵履歴（3文字トリグラム追跡バッファ）をリセットします。
+     */
+    static ResetHistory() {
+        if IsSet(TypeAnalyzerImpl) {
+            TypeAnalyzerImpl.ResetHistory()
+        }
+    }
+
+    /**
+     * キーロギングの有効/無効を切り替えます。
+     */
+    static ToggleLogging() {
+        if IsSet(TypeAnalyzerImpl) {
+            TypeAnalyzerImpl.ToggleLogging()
+        }
+    }
+
+    /**
+     * ログファイル (log.txt) から打鍵統計情報を読み込み、メモリ上に復元します。
+     */
+    static Load() {
+        if IsSet(TypeAnalyzerImpl) {
+            TypeAnalyzerImpl.Load()
+        }
+    }
+
+    /**
+     * レイアウトを切り替え、それまでのログの統合・圧縮を行います。
+     * @param {String} section - 新しいレイアウトセクション名
+     */
+    static ChangeLayout(section) {
+        if IsSet(TypeAnalyzerImpl) {
+            TypeAnalyzerImpl.ChangeLayout(section)
+        }
+    }
+
+    /**
+     * キーロガーの最大処理時間を更新・リセットして一時的な遅延スパイクから復帰可能にします。
+     */
+    static ResetTotalLogTime() {
+        if IsSet(TypeAnalyzerImpl) {
+            TypeAnalyzerImpl.ResetTotalLogTime()
+        }
+    }
+
+    /**
+     * 指定されたアイドル時間に基づき、必要に応じてログデータを自動保存します。
+     * @param {Integer} time - アイドル時間 (ms)
+     */
+    static SaveIfIdle(time) {
+        if IsSet(TypeAnalyzerImpl) {
+            TypeAnalyzerImpl.SaveIfIdle(time)
+        }
+    }
+
+    /**
+     * 現在の統計情報をファイルに書き込みます。
+     * @param {Boolean} [sync=false] - 同期的に保存するかどうか
+     */
+    static Save(sync := false) {
+        if IsSet(TypeAnalyzerImpl) {
+            TypeAnalyzerImpl.Save(sync)
+        }
+    }
+
+    /**
+     * 入力された文字をロガーに記録します。
+     * @param {String} char - 記録対象の文字
+     */
+    static Log(char) {
+        if IsSet(TypeAnalyzerImpl) {
+            TypeAnalyzerImpl.Log(char)
+        }
+    }
+} ;class TypeAnalyzer
