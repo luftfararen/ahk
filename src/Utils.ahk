@@ -1095,8 +1095,9 @@ class IniMap {
  * @param {Map} layout_map - 取得したキー設定を格納するマップ
  * @param {String} section_text - INIファイルから読み出したセクション全体のテキスト
  * @param {String} prefix - 抽出対象 of プレフィックス（例: "m_"）
+ * @param {String} ini_path - INIファイルの絶対パス
  */
-ReadLayerKey(layout_map, section_text, prefix) {
+ReadLayerKey(layout_map, section_text, prefix, ini_path) {
     if section_text != "" {
         prefix_len := StrLen(prefix)
         for line in StrSplit(section_text, "`n", "`r") {
@@ -1118,6 +1119,8 @@ ReadLayerKey(layout_map, section_text, prefix) {
         }
     }
 }
+
+#Include *i "options\TypeAnalyzer.ahk"
 
 /**
  * 文字列をUTF-8エンコーディングに基づく16進数（HEX）文字列に変換します。
@@ -1449,7 +1452,7 @@ ApplyCombinationsFromIni(section, prefix, is_ime) {
 ApplyLayoutFromIni2(section) {
     ; 必須のレイアウト名を取得
     name := ReadConfig(section, "Name", "")
-    if (name == "")
+    if (name == "") t
         return false
 
     ; IME-off / IME-on のセクション名を取得
@@ -2206,13 +2209,20 @@ class IMEIndicator {
     }
 
     /**
+     * IMEインジケータの表示/非表示を切り替えます（旧バージョン互換）。
+     */
+    static ToggleImeIndicator() {
+        this.CycleImeIndicatorMode()
+    }
+
+    /**
      * IMEインジケータの表示モードを4段階で順次切り替えます。
      * 0: 非表示
      * 1: キャレット右下にのみ表示
      * 2: マウスカーソルにのみ表示
      * 3: 双方表示
      */
-    static CycleIndicatorMode() {
+    static CycleImeIndicatorMode() {
         if !(this.caret_gui is Gui) || !(this.mouse_gui is Gui) {
             return
         }
@@ -2235,7 +2245,7 @@ class IMEIndicator {
         }
 
         try {
-            IMEIndicator.Update(ImeState.GetStatus())
+            ImeIndicator.Update(ImeState.GetStatus())
         }
     }
 
@@ -2485,133 +2495,98 @@ InitUtils() {
     TypeAnalyzer.Load() ;TypeAnalyzer.LoadConfig()
 }
 
-g_has_type_analyzer_impl := false
-#Include "options\TypeAnalyzer.ahk"
-
-; class TypeAnalyzer {
-;     /**
-;      * 設定ファイル (config.[ini) からロギングおよびインジケータ設定を読み込みます。
-;      */
-;     static LoadConfig() {
-;         if IsSet(TypeAnalyzerImpl) {
-;             TypeAnalyzerImpl.LoadConfig()
-;         }
-;     }
-
-;     /**
-;      * 現在のロギング設定を設定ファイル (config.ini) に書き込み保存します。
-;      */
-;     static SaveConfig() {
-;         if IsSet(TypeAnalyzerImpl) {
-;             TypeAnalyzerImpl.SaveConfig()
-;         }
-;     }
-
-;     /**
-;      * 直近の打鍵履歴（3文字トリグラム追跡バッファ）をリセットします。
-;      */
-;     static ResetHistory() {
-;         if IsSet(TypeAnalyzerImpl) {
-;             TypeAnalyzerImpl.ResetHistory()
-;         }
-;     }
-
-;     /**
-;      * キーロギングの有効/無効を切り替えます。
-;      */
-;     static ToggleLogging() {
-;         global TypeAnalyzerImpl
-;         if IsSet(TypeAnalyzerImpl) {
-;             TypeAnalyzerImpl.ToggleLogging()
-;         }
-;     }
-
-;     /**
-;      * ログファイル (log.txt) から打鍵統計情報を読み込み、メモリ上に復元します。
-;      */
-;     static Load() {
-;         if IsSet(TypeAnalyzerImpl) {
-;             TypeAnalyzerImpl.Load()
-;         }
-;     }
-
-;     /**
-;      * レイアウトを切り替え、それまでのログの統合・圧縮を行います。
-;      * @param {String} section - 新しいレイアウトセクション名
-;      */
-;     static ChangeLayout(section) {
-;         if IsSet(TypeAnalyzerImpl) {
-;             TypeAnalyzerImpl.ChangeLayout(section)
-;         }
-;     }
-
-;     /**
-;      * キーロガーの最大処理時間を更新・リセットして一時的な遅延スパイクから復帰可能にします。
-;      */
-;     static ResetTotalLogTime() {
-;         if IsSet(TypeAnalyzerImpl) {
-;             TypeAnalyzerImpl.ResetTotalLogTime()
-;         }
-;     }
-
-;     /**
-;      * 指定されたアイドル時間に基づき、必要に応じてログデータを自動保存します。
-;      * @param {Integer} time - アイドル時間 (ms)
-;      */
-;     static SaveIfIdle(time) {
-;         if IsSet(TypeAnalyzerImpl) {
-;             TypeAnalyzerImpl.SaveIfIdle(time)
-;         }
-;     }
-
-;     /**
-;      * 現在の統計情報をファイルに書き込みます。
-;      * @param {Boolean} [sync=false] - 同期的に保存するかどうか
-;      */
-;     static Save(sync := false) {
-;         if IsSet(TypeAnalyzerImpl) {
-;             TypeAnalyzerImpl.Save(sync)
-;         }
-;     }
-
-;     /**
-;      * 入力された文字をロガーに記録します。
-;      * @param {String} char - 記録対象の文字
-;      */
-;     static Log(char) {
-;         if IsSet(TypeAnalyzerImpl) {
-;             TypeAnalyzerImpl.Log(char)
-;         }
-;     }
-; } ;class TypeAnalyzer
-
 class TypeAnalyzer {
-    static _Impl() {
-        global g_has_type_analyzer_impl
-        if g_has_type_analyzer_impl {
-            global TypeAnalyzerImpl
-            return (TypeAnalyzerImpl is Class) ? TypeAnalyzerImpl : ""
-        } else {
-            return ""
+    /**
+     * 設定ファイル (config.ini) からロギングおよびインジケータ設定を読み込みます。
+     */
+    static LoadConfig() {
+        if IsSet(TypeAnalyzerImpl) {
+            TypeAnalyzerImpl.LoadConfig()
         }
     }
 
-    static _Call(methodName, args*) {
-        impl := this._Impl()
-        if IsObject(impl) && HasMethod(impl, methodName) {
-            return impl.%methodName%(args*)
+    /**
+     * 現在のロギング設定を設定ファイル (config.ini) に書き込み保存します。
+     */
+    static SaveConfig() {
+        if IsSet(TypeAnalyzerImpl) {
+            TypeAnalyzerImpl.SaveConfig()
         }
-        return ""
     }
 
-    static LoadConfig() => this._Call("LoadConfig")
-    static SaveConfig() => this._Call("SaveConfig")
-    static ResetHistory() => this._Call("ResetHistory")
-    static ToggleLogging() => this._Call("ToggleLogging")
-    static Load() => this._Call("Load")
-    static ChangeLayout(section) => this._Call("ChangeLayout", section)
-    static ResetTotalLogTime() => this._Call("ResetTotalLogTime")
-    static SaveIfIdle(time) => this._Call("SaveIfIdle", time)
-    static Save(sync := false) => this._Call("Save", sync)
-    static Log(char) => this._Call("Log", char)
-}
+    /**
+     * 直近の打鍵履歴（3文字トリグラム追跡バッファ）をリセットします。
+     */
+    static ResetHistory() {
+        if IsSet(TypeAnalyzerImpl) {
+            TypeAnalyzerImpl.ResetHistory()
+        }
+    }
+
+    /**
+     * キーロギングの有効/無効を切り替えます。
+     */
+    static ToggleLogging() {
+        if IsSet(TypeAnalyzerImpl) {
+            TypeAnalyzerImpl.ToggleLogging()
+        }
+    }
+
+    /**
+     * ログファイル (log.txt) から打鍵統計情報を読み込み、メモリ上に復元します。
+     */
+    static Load() {
+        if IsSet(TypeAnalyzerImpl) {
+            TypeAnalyzerImpl.Load()
+        }
+    }
+
+    /**
+     * レイアウトを切り替え、それまでのログの統合・圧縮を行います。
+     * @param {String} section - 新しいレイアウトセクション名
+     */
+    static ChangeLayout(section) {
+        if IsSet(TypeAnalyzerImpl) {
+            TypeAnalyzerImpl.ChangeLayout(section)
+        }
+    }
+
+    /**
+     * キーロガーの最大処理時間を更新・リセットして一時的な遅延スパイクから復帰可能にします。
+     */
+    static ResetTotalLogTime() {
+        if IsSet(TypeAnalyzerImpl) {
+            TypeAnalyzerImpl.ResetTotalLogTime()
+        }
+    }
+
+    /**
+     * 指定されたアイドル時間に基づき、必要に応じてログデータを自動保存します。
+     * @param {Integer} time - アイドル時間 (ms)
+     */
+    static SaveIfIdle(time) {
+        if IsSet(TypeAnalyzerImpl) {
+            TypeAnalyzerImpl.SaveIfIdle(time)
+        }
+    }
+
+    /**
+     * 現在の統計情報をファイルに書き込みます。
+     * @param {Boolean} [sync=false] - 同期的に保存するかどうか
+     */
+    static Save(sync := false) {
+        if IsSet(TypeAnalyzerImpl) {
+            TypeAnalyzerImpl.Save(sync)
+        }
+    }
+
+    /**
+     * 入力された文字をロガーに記録します。
+     * @param {String} char - 記録対象の文字
+     */
+    static Log(char) {
+        if IsSet(TypeAnalyzerImpl) {
+            TypeAnalyzerImpl.Log(char)
+        }
+    }
+} ;class TypeAnalyzer
