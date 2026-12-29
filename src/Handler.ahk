@@ -55,8 +55,8 @@ sc079:: ToggleImeState() ; Convert
 ^#8:: LoadLayoutFromIni(8)
 ^#9:: LoadLayoutFromIni(9)
 ^#0:: LoadLayoutFromIni(0)
-#sc033:: IMEIndicator.CycleImeIndicatorMode()
-sc033:: IMEIndicator.CycleImeIndicatorMode()
+#sc033:: IMEIndicator.CycleIndicatorMode()
+sc033:: IMEIndicator.CycleIndicatorMode()
 #.:: TypeAnalyzer.ToggleLogging()
 #h:: ShowHelp()
 

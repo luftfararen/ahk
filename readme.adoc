@@ -41,7 +41,6 @@ ShiftやCtrlと同様に、他のキーの同時押し(コンビネーション)
   "Utils.ahk" - ユーティリティ関数集
   "Preset.ahk" - プリセットの設定関数
   "Handler.ahk" - 各種イベントのハンドラー
-  "options/TypeAnalyzer.ahk" - タイプ解析ツール
 
 === 使用方法 
 対象ファイルを同一フォルダに置いて、"TrickBox.ahk"を実行。
