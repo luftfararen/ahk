@@ -1452,7 +1452,7 @@ ApplyCombinationsFromIni(section, prefix, is_ime) {
 ApplyLayoutFromIni2(section) {
     ; 必須のレイアウト名を取得
     name := ReadConfig(section, "Name", "")
-    if (name == "")
+    if (name == "") t
         return false
 
     ; IME-off / IME-on のセクション名を取得

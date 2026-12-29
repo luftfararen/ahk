@@ -161,15 +161,6 @@ ChangeFMIX15_FMIX15R_Layout() {
 }
 
 /**
- * FMIX13f配列を英語入力用、湊配列を日本語入力用として変更する。
- */
-ChangeFMIX13f_Minato_Layout() {
-    KeyLayout.Store("FMIX13f-Minato[Built-in]", "qwrfkylup;asdtghneiozxcvbjm,./")
-    ChangeMinatoLayoutImpl()
-    KeyLayout.ShowOSD()
-}
-
-/**
  * TFカスタム配列を英語入力用、湊配列を日本語入力用として変更する。
  */
 ChangeTF_Minato_Layout() {
@@ -350,7 +341,6 @@ ChangeLayout(layout_name) {
         case "FMIX12f-13fR[Built-in]": ChangeFMIX12f_FMIX13fR_Layout()
         case "FMIX14-14R[Built-in]": ChangeFMIX14_FMIX14R_Layout()
         case "FMIX15-15R[Built-in]": ChangeFMIX15_FMIX15R_Layout()
-        case "FMIX13f-Minato[Built-in]": ChangeFMIX13f_Minato_Layout()
         case "TF-Minato[Built-in]": ChangeTF_Minato_Layout()
             ;case "TF1-Minato[Built-in]": ChangeTF1_Minato_Layout()
         case "TF2_1-Minato[Built-in]": ChangeTF2_1_Minato_Layout()

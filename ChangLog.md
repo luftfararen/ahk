@@ -3,6 +3,27 @@
 All notable changes to this project will be documented in this file.
 The format is maintained in English with comprehensive technical details.
 
+## [2026-12-29] - Clean Up Unused Code and Update Documentation
+
+### Overview
+
+- **Category**: Refactoring / Cleanup
+- **Affected Files**: `src/TrickBox.ahk`, `src/Preset.ahk`, `src/Handler.ahk`, `src/Utils.ahk`, `readme.adoc`
+- **Summary**: Removed unused/obsolete code blocks across `TrickBox.ahk`, `Preset.ahk`, and `Handler.ahk`, updated `Utils.ahk`, and added a documentation note in `readme.adoc`.
+
+### Verification
+
+- Validated syntax using `AutoHotkey64.exe /validate src\TrickBox.ahk src\Utils.ahk src\Handler.ahk src\Preset.ahk` (exit code 0).
+
+### Suggested Commit Message
+
+```text
+chore: clean up unused code in core scripts and update readme.adoc
+
+- Remove unused code in src/TrickBox.ahk, src/Preset.ahk, and src/Handler.ahk
+- Update src/Utils.ahk and readme.adoc
+```
+
 ## [2026-12-29] - Update Utils, Preset, and TypeAnalyzer Options
 
 ### Overview

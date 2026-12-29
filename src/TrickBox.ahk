@@ -2152,10 +2152,7 @@ LoadLayoutFromIni(index) {
     }
     ver := ReadConfig(index, "ver", "2")
     success := false
-    if ver = "1" {
-        if ApplyLayoutFromIni(index)
-            success := true
-    } else if ver = "2" {
+    if ver = "2" {
         if ApplyLayoutFromIni2(index) {
             success := true
         }
@@ -2164,43 +2161,6 @@ LoadLayoutFromIni(index) {
         ChangeQwertyLayout()
     }
     ApplyDynamicLayersFromSettings()
-}
-
-/**
- * config.ini の指定されたセクションからレイアウト配列を読み込み、適用する
- * @param {String} name - レイアウト名（INIのセクション名）
- * @returns {Boolean} 読み込みに成功した場合は true
- */
-ApplyLayoutFromIni(index) {
-    ; 必須のレイアウト文字列を取得
-    name := ReadConfig(index, "Name", "")
-    if name = ""
-        return false
-    layout := ReadConfig(index, "Layout", "")
-    num := ReadConfig(index, "Num", "1234567890-^\")
-    shift_layout := ReadConfig(index, "ShiftLayout", "")
-    shift_num := ReadConfig(index, "ShiftNum", "")
-
-    ; 基本レイアウトの設定
-    KeyLayout.Store(name, layout, num, shift_layout, shift_num)
-    ResetIME() ; IME ON 時の個別設定を一旦リセット
-
-    ; IME ON 時の個別設定があれば読み込む
-    ime_layout := ReadConfig(index, "ImeLayout", "")
-    ime_num := ReadConfig(index, "ImeNum", "")
-    ime_shift_layout := ReadConfig(index, "ImeShiftLayout", "")
-    ime_shift_num := ReadConfig(index, "ImeShiftNum", "")
-
-    if (ime_layout != "" || ime_num != "" || ime_shift_layout != "" || ime_shift_num != "") {
-        if (ime_layout == "")
-            ime_layout := layout
-        if (ime_num == "")
-            ime_num := num
-        KeyLayout.StoreIME(name, ime_layout, ime_num, ime_shift_layout, ime_shift_num)
-    }
-
-    ShowOSD("Loaded layout: " . name)
-    return true
 }
 
 /**
